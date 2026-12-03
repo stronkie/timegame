@@ -1,1 +1,62 @@
-# timegame
+# STRONKIE: TIME ARCADE (Amiga 500)
+
+Created By Mark Stronks, Stronkie Soft (c) 2026
+
+A Time Rift has scattered 9 Time Crystals across video game history. Stronkie,
+the small blue furry hero of the Stronkie Universe, jumps through the portals of
+the Time Arcade from 1972 to 1984, beats the arcade challenge of every era, wins
+its Time Crystal and brings them all home. Every era is an original
+look-a-like / feel-a-like of the *mechanics* of its time: no real games,
+characters, titles, music or sprites.
+
+| Year | Era | What you do |
+|---|---|---|
+| 1972 | STRONK-BALL | 2 paddles, 1 glowing ball, first to 5 beats the robot |
+| 1976 | BRICK BREAKER | paddle + ball, break every brick (3 balls) |
+| 1978 | STAR INVADERS | shoot the marching invaders, hide behind 4 shields |
+| 1979 | SPACE ROCKS | rotate / thrust / fire, rocks split, screen wraps |
+| 1980 | MUNCH MAZE | eat every pellet, 4 blobs, Power Star for 10 s |
+| 1981 | BARREL BEAST | climb to the friend, jump barrels, hammer power-up |
+| 1982 | JUNGLE JUMP | 10 jungle areas, 10 Star Gems, reach the temple |
+| 1983 | PIPE BROS. | bump to flip, kick away, 3 rounds, brother helps (P2 on port 1) |
+| 1984 | BLOCK DROP | falling blocks, clear 10 lines for the final crystal |
+
+Title screen, the Time Arcade hub (portals open in order), time-jump cut scenes
+with Mark's era pictures, crystal screens and the ending (YOU SAVED TIME! with
+score, time and Crystals: 9/9). Original pixel art, chiptune music (a tune per
+era) and sound effects.
+
+**Machine:** Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM. Joystick in port 2 or keyboard.
+
+## Files
+- `StronkieTimeArcade_V0.1.adf` - full game (packed, Stronkie Soft boot intro, hard disk installer)
+- `StronkieTimeArcade_V0.1_DEMO.adf` - free demo (eras 1972, 1976, 1978)
+- `..._harddrive.zip`, `..._WHDLoad.lha/.zip` - hard drive / CF card and WHDLoad versions (F10 quits)
+- `print/` - manual (A5), fold-up box (A3), disk labels (A4)
+- `screenshots/`, `itch/` (cover, page background, Stronkie Soft banner)
+
+## Controls
+Joystick or cursor keys, fire or Space/Return. P pause, M music, Esc back,
+Help on the title: the story. See ReadMe.txt for every era.
+
+**Developer mode:** on the title hold CTRL + SHIFT (or CTRL + ALT) and press D.
+All portals open, keys 1-9 in the arcade jump into that era, N in a game wins it.
+
+## Build
+```sh
+. /home/claude/amiga-toolkit/setup.sh     # the Stronkie Soft Amiga toolkit
+sh tools/build.sh                          # full game  (VER=0.1)
+DEMO=1 sh tools/build.sh                   # free demo -> build/demo
+python3 tools/make_print.py                # print kit
+```
+`tools/make_gfx.py` (sprites in `tools/art.py`, era pictures from `art/src/`),
+`tools/make_sound.py` (music + effects), `src/main.s` (flow), `src/engine.s`
+(double-buffered blitter BOBs, text, input, music player), `src/g1..g9_*.s`
+(the games), `src/loader.s`, `src/install.s`, `src/whdload.s`.
+The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
+
+## Changelog
+### Not yet on itch (full game)
+- **V0.1 (03-12-2026)** - first version: title, the Time Arcade hub, time jumps,
+  all nine eras, crystal screens, the ending, developer mode, free demo
+  (eras 1-3), hard disk installer, WHDLoad version, print kit.
