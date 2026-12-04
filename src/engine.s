@@ -1,5 +1,5 @@
 ;==============================================================================
-;  engine.s - STRONKIE: TIME ARCADE engine
+;  engine.s - Stronkie's Time Arcade engine
 ;  Screen: 320x256, 32 colours, interleaved bitplanes (row: plane 0..4).
 ;  Two screens (double buffer) and a clean background (bgbuf); BOBs are
 ;  cookie-cut with the blitter and restored from bgbuf the next time.

@@ -1,4 +1,4 @@
-STRONKIE: TIME ARCADE  V0.1
+Stronkie's Time Arcade  V0.2
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -14,7 +14,7 @@ REQUIREMENTS
 START
   Boot the disk, or double click TimeArcade.  Install-HD on the disk
   puts the game on your hard disk (or CF card) in a drawer
-  StronkieTimeArcade.
+  StronkiesTimeArcade.
 
 CONTROLS
   Joystick or cursor keys to move, fire or Space/Return.
@@ -47,6 +47,8 @@ THE NINE ERAS (in this order)
   Win a game = 1 Time Crystal.  All 9 = the final ending.
 
 CHANGES
+  V0.2  (04-12-2026)  New name: Stronkie's Time Arcade (was STRONKIE:
+        TIME ARCADE) on the title, loading screen, story and ending.
   V0.1  (03-12-2026)  First version: title, the Time Arcade hub, the
         time jumps, all nine eras, the crystal screens and the ending.
         Original graphics, chiptune music and sound effects.

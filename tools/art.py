@@ -1,4 +1,4 @@
-"""art.py - the pixel art of STRONKIE: TIME ARCADE (all original, Stronkie style).
+"""art.py - the pixel art of Stronkie's Time Arcade (all original, Stronkie style).
 
 Every sprite is ASCII: one character per pixel, '.' = transparent.
 The characters map to the game palette (see PAL in make_gfx.py)."""

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build STRONKIE: TIME ARCADE:  sh tools/build.sh          (VER=0.1 by default)
+# Build Stronkie's Time Arcade:  sh tools/build.sh          (VER=0.2 by default)
 #                               DEMO=1 sh tools/build.sh   (the free demo)
 # Needs the Stronkie Soft Amiga toolkit:  . /home/claude/amiga-toolkit/setup.sh
 #   tools/make_gfx.py    -> build/gen: bobs, backgrounds, era pictures, font, loading picture
@@ -11,7 +11,7 @@
 set -e
 cd "$(dirname "$0")/.."
 TK=${AMIGA_TK:?run . amiga-toolkit/setup.sh first}
-VER=${VER:-0.1}
+VER=${VER:-0.2}
 if [ "$DEMO" = "1" ]; then B=build/demo; SUF="${VER}_DEMO"; DF="-DDEMO=1"; else B=build; SUF="$VER"; DF=""; fi
 export VER DEMO BUILD=$B
 mkdir -p $B/gen
@@ -30,6 +30,6 @@ else
 fi
 # the Stronkie Soft boot intro (floppy only)
 [ -f $TK/intro/disk/SSIntro ] || (cd $TK/intro && ./build.sh)
-python3 $TK/tools/add_intro.py $B/StronkieTimeArcade_V$SUF.adf $B/intro.adf
-mv $B/intro.adf $B/StronkieTimeArcade_V$SUF.adf
-echo "built $B/StronkieTimeArcade_V$SUF.adf"
+python3 $TK/tools/add_intro.py $B/StronkiesTimeArcade_V$SUF.adf $B/intro.adf
+mv $B/intro.adf $B/StronkiesTimeArcade_V$SUF.adf
+echo "built $B/StronkiesTimeArcade_V$SUF.adf"

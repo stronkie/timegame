@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""make_disk.py - builds the release files for STRONKIE: TIME ARCADE:
+"""make_disk.py - builds the release files for Stronkie's Time Arcade:
 
-  build/StronkieTimeArcade_V<ver>.adf            bootable OFS disk (Gotek / WinUAE)
-  build/StronkieTimeArcade_V<ver>_harddrive.zip  drawer for hard drive / CF card
+  build/StronkiesTimeArcade_V<ver>.adf            bootable OFS disk (Gotek / WinUAE)
+  build/StronkiesTimeArcade_V<ver>_harddrive.zip  drawer for hard drive / CF card
 
 Writes its own Kickstart 1.3 bootblock, OFS file system and Workbench icons.
 Usage: python3 tools/make_disk.py 1.0
@@ -15,7 +15,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 B = os.environ.get('BUILD') or os.path.join(ROOT, 'build')
 GAME = 'TimeArcade'
 DEMO = os.environ.get('DEMO') == '1'
-DRAWER = 'StronkieTimeArcadeDemo' if DEMO else 'StronkieTimeArcade'
+DRAWER = 'StronkiesTimeArcadeDemo' if DEMO else 'StronkiesTimeArcade'
 VOLUME = 'TimeArcadeDemo' if DEMO else 'TimeArcade'
 
 # ---------------------------------------------------------------- icons
@@ -297,10 +297,10 @@ def main():
     adf.addfile(s, 'Startup-Sequence', (GAME + '\n').encode())
     if not DEMO: adf.addfile(s, 'Drawer.info', drawer_icon)
     img = adf.finish(boot)
-    adfname = os.path.join(B, 'StronkieTimeArcade_V%s.adf' % VER)
+    adfname = os.path.join(B, 'StronkiesTimeArcade_V%s.adf' % VER)
     open(adfname, 'wb').write(img)
 
-    zname = os.path.join(B, 'StronkieTimeArcade_V%s_harddrive.zip' % VER)
+    zname = os.path.join(B, 'StronkiesTimeArcade_V%s_harddrive.zip' % VER)
     with zipfile.ZipFile(zname, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr(DRAWER + '/' + GAME, exe)
         z.writestr(DRAWER + '/' + GAME + '.game', game)

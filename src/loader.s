@@ -1,5 +1,5 @@
 ;------------------------------------------------------------------------------
-;  loader.s - STRONKIE: TIME ARCADE loader
+;  loader.s - Stronkie's Time Arcade loader
 ;
 ;  Shows the loading picture (an OS View, so the disk keeps running), loads
 ;  TimeArcade.game with its own hunk loader while a progress bar fills, then runs

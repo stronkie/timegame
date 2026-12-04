@@ -1,5 +1,5 @@
 ;------------------------------------------------------------------------------
-;  STRONKIE: TIME ARCADE  -  Amiga 500
+;  Stronkie's Time Arcade  -  Amiga 500
 ;
 ;  A Time Rift has scattered 9 Time Crystals across video game history.
 ;  Stronkie jumps from 1972 to 1984 through the portals of the Time Arcade,
@@ -1129,7 +1129,7 @@ str_universe	dc.b	'THE STRONKIE UNIVERSE IS SAVED!',0
 
 ; story / how to play (colour, text) ... -1
 story_text:
-	dc.b	11,'STRONKIE: TIME ARCADE',0
+	dc.b	11,"Stronkie's Time Arcade",0
 	dc.b	1,' ',0
 	dc.b	6,'A TIME RIFT HAS SCATTERED NINE',0
 	dc.b	6,'TIME CRYSTALS ACROSS VIDEO GAME',0
@@ -1152,7 +1152,7 @@ story_text:
 	dc.b	-1
 thanks_text:
 	dc.b	11,'THANK YOU FOR PLAYING',0
-	dc.b	11,'STRONKIE: TIME ARCADE!',0
+	dc.b	11,"Stronkie's Time Arcade!",0
 	dc.b	1,' ',0
 	dc.b	6,'CREATED BY MARK STRONKS',0
 	dc.b	6,'STRONKIE SOFT ~ 2026',0

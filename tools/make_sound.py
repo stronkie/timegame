@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """make_sound.py - the original chiptune music and sound effects of
-STRONKIE: TIME ARCADE.  Writes build/gen/sound.i.
+Stronkie's Time Arcade.  Writes build/gen/sound.i.
 
 Music: 3 channels (0 lead, 1 bass, 2 harmony or drums) of 16-sample
 waveforms (square, pulse, triangle, saw) and a noise loop; channel 3 plays

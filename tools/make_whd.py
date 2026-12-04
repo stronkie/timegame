@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_whd.py - the WHDLoad version of STRONKIE: TIME ARCADE.
+"""make_whd.py - the WHDLoad version of Stronkie's Time Arcade.
 
   build/whd/TimeArcade.dat   the game, linked for the slave: a chip part and a
                             fast part, each one block, plus a relocation table
@@ -133,7 +133,7 @@ def main():
     slave_name = drawer_name + '.slave'
     info = ('Free demo V%s - F10 quits' % VER) if demo else ('Version %s - F10 quits' % VER)
     with open(os.path.join(out, 'whd_info.i'), 'w') as f:
-        f.write("_name\tdc.b\t%s,0\n" % asm_str("STRONKIE: TIME ARCADE" + (' Demo' if demo else '')))
+        f.write("_name\tdc.b\t%s,0\n" % asm_str("Stronkie's Time Arcade" + (' Demo' if demo else '')))
         f.write("_copy\tdc.b\t'2026 Mark Stronks, Stronkie Soft',0\n")
         f.write("_info\tdc.b\t'Created By Mark Stronks, Stronkie Soft',10\n\tdc.b\t%s,0\n" % asm_str(info))
         f.write("datname\tdc.b\t'TimeArcade.dat',0\n")
@@ -156,7 +156,7 @@ def main():
     files += [('Era%d.pic' % i, open(os.path.join(B, 'gen', 'Era%d.pic' % i), 'rb').read()) for i in range(1, 4 if demo else 10)]
     for n, b in files: open(os.path.join(out, n), 'wb').write(b)
     entries = [(drawer_name, None)] + [(drawer_name + '/' + n, b) for n, b in files] + [(drawer_name + '.info', drawer)]
-    lha = os.path.join(B, 'StronkieTimeArcade_V%s%s_WHDLoad.lha' % (VER, '_DEMO' if demo else ''))
+    lha = os.path.join(B, 'StronkiesTimeArcade_V%s%s_WHDLoad.lha' % (VER, '_DEMO' if demo else ''))
     write_lha(lha, entries)
     with zipfile.ZipFile(lha[:-4] + '.zip', 'w', zipfile.ZIP_DEFLATED) as z:   # for people without LhA
         for path, b in entries:

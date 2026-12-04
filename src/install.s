@@ -1,8 +1,8 @@
 ;------------------------------------------------------------------------------
-;  install.s - STRONKIE: TIME ARCADE hard disk installer
+;  install.s - Stronkie's Time Arcade hard disk installer
 ;
 ;  Double click Install-HD on the game disk (or type Install-HD in a CLI).
-;  It asks where to put the game, makes a drawer StronkieTimeArcade there
+;  It asks where to put the game, makes a drawer StronkiesTimeArcade there
 ;  and copies the game, its icons and the ReadMe into it.  A save file on
 ;  the floppy comes along when the drawer has none yet.
 ;  Created By Mark Stronks, Stronkie Soft 2026
@@ -100,7 +100,7 @@ ask:	lea	str_where,a0
 	move.b	#'/',(a1)+
 .sep	clr.b	(a1)
 	move.l	a1,base_end
-	; drawer = base + StronkieTimeArcade
+	; drawer = base + StronkiesTimeArcade
 	lea	base,a0
 	lea	drawer,a1
 	bsr	strcpy
@@ -352,8 +352,8 @@ files	dc.l	src_game,nm_game,0
 	dc.l	0
 
 dosname		dc.b	'dos.library',0
-conname		dc.b	'CON:20/12/600/180/STRONKIE: TIME ARCADE - Hard disk installer',0
-drawername	dc.b	'StronkieTimeArcade',0
+conname		dc.b	"CON:20/12/600/180/Stronkie's Time Arcade - Hard disk installer",0
+drawername	dc.b	'StronkiesTimeArcade',0
 src_game	dc.b	'TimeArcade:TimeArcade',0
 src_data	dc.b	'TimeArcade:TimeArcade.game',0
 src_icon	dc.b	'TimeArcade:TimeArcade.info',0
@@ -381,12 +381,12 @@ nm_game		dc.b	'TimeArcade',0
 nm_data		dc.b	'TimeArcade.game',0
 nm_icon		dc.b	'TimeArcade.info',0
 nm_readme	dc.b	'ReadMe.txt',0
-nm_dicon	dc.b	'StronkieTimeArcade.info',0
+nm_dicon	dc.b	'StronkiesTimeArcade.info',0
 
-str_intro	dc.b	10,' ',$9b,'1mSTRONKIE: TIME ARCADE - HARD DISK INSTALLER',$9b,'0m',10
+str_intro	dc.b	10,' ',$9b,"1mStronkie's Time Arcade - HARD DISK INSTALLER",$9b,'0m',10
 		dc.b	' Created By Mark Stronks, Stronkie Soft',10,10
 		dc.b	' This copies the full game to your hard disk, into a new',10
-		dc.b	' drawer called StronkieTimeArcade (about 700 KB).',10,0
+		dc.b	' drawer called StronkiesTimeArcade (about 700 KB).',10,0
 str_where	dc.b	10,' Where shall I put it?  Type a disk or a drawer, like',10
 		dc.b	'   DH0:      Work:      DH1:Games',10
 		dc.b	' and press Return (only Return = stop).',10,10

@@ -1,5 +1,5 @@
 ;------------------------------------------------------------------------------
-;  whdload.s - WHDLoad slave for STRONKIE: TIME ARCADE
+;  whdload.s - WHDLoad slave for Stronkie's Time Arcade
 ;
 ;  Loads TimeArcade.dat (the game, linked by tools/make_whd.py) into chip and
 ;  fast memory, fixes its addresses and starts it.  The few OS calls the game

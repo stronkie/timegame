@@ -1,4 +1,4 @@
-# STRONKIE: TIME ARCADE (Amiga 500)
+# Stronkie's Time Arcade (Amiga 500)
 
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
@@ -29,8 +29,8 @@ era) and sound effects.
 **Machine:** Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM. Joystick in port 2 or keyboard.
 
 ## Files
-- `StronkieTimeArcade_V0.1.adf` - full game (packed, Stronkie Soft boot intro, hard disk installer)
-- `StronkieTimeArcade_V0.1_DEMO.adf` - free demo (eras 1972, 1976, 1978)
+- `StronkiesTimeArcade_V0.1.adf` - full game (packed, Stronkie Soft boot intro, hard disk installer)
+- `StronkiesTimeArcade_V0.1_DEMO.adf` - free demo (eras 1972, 1976, 1978)
 - `..._harddrive.zip`, `..._WHDLoad.lha/.zip` - hard drive / CF card and WHDLoad versions (F10 quits)
 - `print/` - manual (A5), fold-up box (A3), disk labels (A4)
 - `screenshots/`, `itch/` (cover, page background, Stronkie Soft banner)
@@ -56,7 +56,11 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
-### Not yet on itch (full game)
+### V0.2 (04-12-2026)
+- New name: **Stronkie's Time Arcade** (was STRONKIE: TIME ARCADE) - title screen,
+  loading screen, story, ending, installer, WHDLoad, readmes and print kit. Real lower case letters in the font.
+
+### Released on itch 04-12-2026 (2 euro)
 - **V0.1 (03-12-2026)** - first version: title, the Time Arcade hub, time jumps,
   all nine eras, crystal screens, the ending, developer mode, free demo
   (eras 1-3), hard disk installer, WHDLoad version, print kit.

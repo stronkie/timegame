@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""make_print.py - the print kit of STRONKIE: TIME ARCADE -> print/
-  StronkieTimeArcade_Manual.pdf      instruction manual, A5 pages (print 2 on A4 or as a booklet)
-  StronkieTimeArcade_Box.pdf         fold-up 3D box on A3 (140 x 180 x 35 mm), cut and fold
-  StronkieTimeArcade_DiskLabels.pdf  3.5" disk labels on A4 (print at 100 %)
+"""make_print.py - the print kit of Stronkie\'s Time Arcade -> print/
+  StronkiesTimeArcade_Manual.pdf      instruction manual, A5 pages (print 2 on A4 or as a booklet)
+  StronkiesTimeArcade_Box.pdf         fold-up 3D box on A3 (140 x 180 x 35 mm), cut and fold
+  StronkiesTimeArcade_DiskLabels.pdf  3.5" disk labels on A4 (print at 100 %)
 Headings use the game's own 8x8 font (build/gen/font8.bin), drawn as squares.
 Run after tools/build.sh (it needs build/gen, the screenshots and art/src)."""
 import os
@@ -17,9 +17,9 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = os.environ.get('VER', '0.1')
+VER = os.environ.get('VER', '0.2')
 FONT = open(os.path.join(ROOT, 'build', 'gen', 'font8.bin'), 'rb').read()
-SHOT = lambda n: os.path.join(ROOT, 'screenshots', 'StronkieTimeArcade_%s.png' % n)
+SHOT = lambda n: os.path.join(ROOT, 'screenshots', 'StronkiesTimeArcade_%s.png' % n)
 ERA = lambda i: os.path.join(ROOT, 'art', 'src', ['01_stronk-ball_1972', '02_brick-breaker_1976', '03_star-invaders_1978',
                                                   '04_space-rocks_1979', '05_munch-maze_1980', '06_barrel-beast_1981',
                                                   '07_jungle-jump_1982', '08_pipe-bros_1983', '09_block-drop_1984'][i] + '.png')
@@ -90,21 +90,21 @@ def portal(c, cx, cy, rx, ry):
     c.setFillColor(white); c.ellipse(cx - rx / 5, cy - ry / 5, cx + rx / 5, cy + ry / 5, stroke=0, fill=1)
 
 def title(c, x, y, scale, center=True):
-    pixtext(c, 'STRONKIE:', x, y + 9.5 * scale, scale, rows=SKY, shadow=black, center=center)
-    pixtext(c, 'TIME ARCADE', x, y, scale * 1.15, rows=GOLD, shadow=black, center=center)
+    pixtext(c, "Stronkie's", x, y + 9.5 * scale, scale, rows=SKY, shadow=black, center=center)
+    pixtext(c, 'Time Arcade', x, y, scale * 1.15, rows=GOLD, shadow=black, center=center)
 
 # ===================================================================== the manual
 def manual():
     W, H = A5
-    c = canvas.Canvas(os.path.join(OUT, 'StronkieTimeArcade_Manual.pdf'), pagesize=A5)
-    c.setTitle('STRONKIE: TIME ARCADE - Instruction manual'); c.setAuthor('Mark Stronks - Stronkie Soft')
+    c = canvas.Canvas(os.path.join(OUT, 'StronkiesTimeArcade_Manual.pdf'), pagesize=A5)
+    c.setTitle('Stronkie\'s Time Arcade - Instruction manual'); c.setAuthor('Mark Stronks - Stronkie Soft')
     def page(head=None):
         c.setFillColor(CREAM); c.rect(0, 0, W, H, stroke=0, fill=1)
         c.setFillColor(NAVY); c.rect(0, H - 22 * mm, W, 22 * mm, stroke=0, fill=1)
         if head: pixtext(c, head, W / 2, H - 15 * mm, 1.9, rows=GOLD, shadow=black, center=True)
     def foot(n):
         c.setFillColor(GREY); c.setFont('Pop', 7)
-        c.drawCentredString(W / 2, 8 * mm, 'STRONKIE: TIME ARCADE  -  %d' % n)
+        c.drawCentredString(W / 2, 8 * mm, 'Stronkie\'s Time Arcade  -  %d' % n)
     # 1 cover
     c.setFillColor(NAVY); c.rect(0, 0, W, H, stroke=0, fill=1)
     stars(c, 0, 0, W, H, 260)
@@ -181,8 +181,8 @@ def manual():
 # ===================================================================== the box
 def box():
     PW, PH = landscape(A3)
-    c = canvas.Canvas(os.path.join(OUT, 'StronkieTimeArcade_Box.pdf'), pagesize=(PW, PH))
-    c.setTitle('STRONKIE: TIME ARCADE - Fold-up box'); c.setAuthor('Mark Stronks - Stronkie Soft')
+    c = canvas.Canvas(os.path.join(OUT, 'StronkiesTimeArcade_Box.pdf'), pagesize=(PW, PH))
+    c.setTitle('Stronkie\'s Time Arcade - Fold-up box'); c.setAuthor('Mark Stronks - Stronkie Soft')
     BW, BH, BD, GL = 140 * mm, 180 * mm, 35 * mm, 12 * mm
     def front(x, y, w, h):
         c.setFillColor(NAVY); c.rect(x, y, w, h, stroke=0, fill=1)
@@ -226,12 +226,12 @@ def box():
     def spine(x, y, w, h):
         c.setFillColor(BLUE); c.rect(x, y, w, h, stroke=0, fill=1)
         c.saveState(); c.translate(x + w / 2, y + h / 2); c.rotate(90)
-        pixtext(c, 'STRONKIE: TIME ARCADE', 0, -6, 1.5, rows=GOLD, shadow=black, center=True)
+        pixtext(c, 'Stronkie\'s Time Arcade', 0, -6, 1.5, rows=GOLD, shadow=black, center=True)
         c.restoreState()
     def top(x, y, w, h):
         c.setFillColor(NAVY); c.rect(x, y, w, h, stroke=0, fill=1)
         stars(c, x, y, w, h, 40, 9)
-        pixtext(c, 'STRONKIE: TIME ARCADE', x + w / 2, y + h / 2 - 6, 1.5, rows=GOLD, shadow=black, center=True)
+        pixtext(c, 'Stronkie\'s Time Arcade', x + w / 2, y + h / 2 - 6, 1.5, rows=GOLD, shadow=black, center=True)
     x0 = (PW - (GL + 2 * BD + 2 * BW)) / 2; y0 = (PH - (BH + 2 * BD)) / 2
     xs = [x0 + GL, x0 + GL + BD, x0 + GL + BD + BW, x0 + GL + 2 * BD + BW]
     spine(xs[0], y0 + BD, BD, BH); front(xs[1], y0 + BD, BW, BH); spine(xs[2], y0 + BD, BD, BH); back(xs[3], y0 + BD, BW, BH)
@@ -250,17 +250,17 @@ def box():
     c.setDash(3, 2)
     for xx in xs[1:]: c.line(xx, y0 + BD, xx, y0 + BD + BH)
     c.setFont('PopB', 9); c.setFillColor(INK)
-    c.drawString(12 * mm, PH - 12 * mm, 'STRONKIE: TIME ARCADE - FOLD-UP BOX (140 x 180 x 35 mm).  Solid lines: cut.  Dashed lines: fold.  Print on A3 at 100 %.')
+    c.drawString(12 * mm, PH - 12 * mm, 'Stronkie\'s Time Arcade - FOLD-UP BOX (140 x 180 x 35 mm).  Solid lines: cut.  Dashed lines: fold.  Print on A3 at 100 %.')
     c.save()
 
 # ===================================================================== the disk labels
 def labels():
     PW, PH = A4
-    c = canvas.Canvas(os.path.join(OUT, 'StronkieTimeArcade_DiskLabels.pdf'), pagesize=A4)
-    c.setTitle('STRONKIE: TIME ARCADE - Disk labels'); c.setAuthor('Mark Stronks - Stronkie Soft')
+    c = canvas.Canvas(os.path.join(OUT, 'StronkiesTimeArcade_DiskLabels.pdf'), pagesize=A4)
+    c.setTitle('Stronkie\'s Time Arcade - Disk labels'); c.setAuthor('Mark Stronks - Stronkie Soft')
     LW, LH = 70 * mm, 70 * mm
     c.setFont('PopB', 9); c.setFillColor(INK)
-    c.drawString(14 * mm, PH - 12 * mm, 'STRONKIE: TIME ARCADE - 3.5" DISK LABELS.  Print at 100 % and cut along the lines.')
+    c.drawString(14 * mm, PH - 12 * mm, 'Stronkie\'s Time Arcade - 3.5" DISK LABELS.  Print at 100 % and cut along the lines.')
     for k in range(6):
         col, row = k % 2, k // 2
         x = 30 * mm + col * (LW + 10 * mm); y = PH - 30 * mm - (row + 1) * (LH + 10 * mm) + 10 * mm
