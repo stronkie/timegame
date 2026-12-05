@@ -39,6 +39,9 @@ game_main:
 	endc
 	move.w	#TESTERA-1,progress	; (test builds: the hub, dev mode on)
 	st	dev_on
+	ifd	TESTSHOT
+	sf	dev_on			; (screenshot builds: no DEV on the screen)
+	endc
 	ifeq	TESTERA-10
 	move.w	#9,progress
 	move.w	#TESTCUR,cur_era		; (test 10: straight into the secret era)

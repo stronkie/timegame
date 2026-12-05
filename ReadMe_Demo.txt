@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.5.1 - FREE DEMO
+Stronkie's Time Arcade  V0.6 - FREE DEMO
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -55,8 +55,9 @@ LEVELS AND BOSSES (new in V0.5)
   crystal) when the boss is down; the HUD shows L1 L2 L3 or B!.
   1972 3 levels, no boss: the robot gets faster every level. From
        level 2 a GEM in the middle doubles your next point.
-  1976 New brick patterns; capsules: heart = a life, POWER = slow
-       ball; boss: the Brick Boss throws fireballs (8 hits).
+  1976 New brick patterns; capsules fall out of the bricks: L laser
+       (fire shoots), E wide board, C catch (fire lets go), M 3 balls,
+       S slower ball, heart = a life; boss: the Brick Boss (8 hits).
   1978 More rows and faster bombs, a bonus GEM flyer for a life;
        boss: the mothership drops bombs (10 hits).
   1979 3, 4 and 5 rocks; Down = hyperspace; boss: a saucer that
@@ -85,6 +86,11 @@ MEDALS, MARATHON AND THE SECRET ERA
   (TimeArcade.sav) - keep the disk write-enabled.
 
 CHANGES
+  V0.6  (05-12-2026)  Brick Breaker: power-up capsules fall out of the
+        bricks in every level: L laser (fire shoots), E wide board, C
+        catch (the ball sticks, fire lets go), M 3 balls, S slower ball,
+        heart = a ball more. Space Rocks: fixed the small rocks that
+        flew far too fast (a bug gave them a random speed).
   V0.5.1 (05-12-2026)  1972 Stronk-Ball has no boss any more (the
         Mega Robot was too hard). Easier bosses: Brick Boss 8 hits,
         mothership 10, saucer 6 (shoots less), King Blob twice, the

@@ -38,7 +38,7 @@ CREAM = HexColor('#f4f0e2'); INK = HexColor('#1b1b24'); GREY = HexColor('#888899
 GOLD = ['#ffffff', '#fff7a0', '#ffee33', '#ffd21a', '#ffb000', '#ff8a00', '#d96a00', '#a04800']
 SKY = ['#ffffff', '#e0f0ff', '#bbddff', '#88bbff', '#6699ff', '#4477ee', '#3355cc', '#223399']
 ERAS = [('1972', 'STRONK-BALL', 'Up / Down', 'Stronkie is the left paddle, a robot the right one. One glowing ball, and it gets faster with every hit. First to 5 points wins the crystal.'),
-        ('1976', 'BRICK BREAKER', 'Left / Right, fire launches', 'Stronkie holds the paddle up. Bounce the ball into the wall of blue, pink, yellow and green bricks and break them all. Lose the ball 3 times and you try again.'),
+        ('1976', 'BRICK BREAKER', 'Left / Right, fire launches', 'Stronkie holds the paddle up. Bounce the ball into the wall of blue, pink, yellow and green bricks and break them all. Capsules fall out of the bricks: laser, wide board, catch, 3 balls, slow ball and an extra ball. Lose the ball 3 times and you try again.'),
         ('1978', 'STAR INVADERS', 'Left / Right, fire shoots', 'Rows of invaders march left and right and come down. Shoot them all before they land; the 4 shields keep the bombs off you while they last. 3 lives.'),
         ('1979', 'SPACE ROCKS', 'Left / Right rotate, Up thrust, fire', 'Free flight in open space. Big rocks split into medium rocks, medium ones into small ones. The screen wraps around. Clear every rock. 3 lives.'),
         ('1980', 'MUNCH MAZE', 'Joystick in the maze', 'Eat every glowing pellet while 4 blobs chase you. A Power Star turns the tables for 10 seconds: then you chase them! 3 lives.'),

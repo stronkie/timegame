@@ -56,6 +56,10 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.6 (05-12-2026)
+- Brick Breaker: power-up capsules fall out of the bricks in every level: L laser (fire shoots), E wide board, C catch (the ball sticks, fire lets go), M 3 balls, S slower ball, heart = a ball more.
+- Space Rocks: fixed the small rocks that flew far too fast (a bug gave them a random speed).
+
 ### V0.5.1 (05-12-2026)
 - 1972 Stronk-Ball has no boss any more (the Mega Robot was too hard): 3 levels.
 - Easier bosses: Brick Boss 8 hits, mothership 10, saucer 6 (shoots less), King Blob twice, the Beast 2 climbs, fewer temple fireballs.

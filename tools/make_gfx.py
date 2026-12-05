@@ -255,6 +255,23 @@ brd = ["..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..",
 _arms = [r for r in art.ST_JUMP[:14]]          # Stronkie holds the paddle up
 brd += [("........" + r + "........") for r in _arms]
 add_bob('BOARD', brd)
+# V0.6: the wide board (expand capsule), the laser bolt and the capsules
+brdw = [r[:16] + r[8:24] + r[16:] for r in brd[:5]] + [("." * 8 + r + "." * 8) for r in brd[5:]]
+add_bob('BOARDW', brdw)
+add_bob('LASER', ["ry".ljust(16, '.'), "yy".ljust(16, '.'), "yr".ljust(16, '.'), "rr".ljust(16, '.'), "r.".ljust(16, '.'), ".r".ljust(16, '.')])
+CAP_LET = {'S': ["www", "w..", "www", "..w", "www"], 'L': ["w..", "w..", "w..", "w..", "www"],
+           'E': ["www", "w..", "ww.", "w..", "www"], 'C': ["www", "w..", "w..", "w..", "www"],
+           'M': ["w.w", "www", "w.w", "w.w", "w.w"]}
+CAP_COL = {'S': 'o', 'L': 'r', 'E': 'b', 'C': 'g', 'M': 'c'}
+for let, rows in CAP_LET.items():
+    c = CAP_COL[let]
+    cap = ["..kkkkkkkkkk....", ".k" + c * 10 + "k...", "k" + c * 12 + "k.."]
+    body = []
+    for r in rows:
+        line = "k" + c * 4 + "".join('w' if ch == 'w' else c for ch in r) + c * 5 + "k.."
+        body.append(line)
+    cap = cap[:2] + body + [".k" + c * 10 + "k...", "..kkkkkkkkkk...."]
+    add_bob('CAP_' + let, cap)
 add_bob('BALL2', ["..kkkk..", ".kwwwck.", "kwwwwcck", "kwwwcclk", "kwwcclck", "kccllcck", ".kclcck.", "..kkkk.."])
 # 1978
 add_bob('SHIP', art.SHIP)

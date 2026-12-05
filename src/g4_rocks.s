@@ -352,9 +352,8 @@ b4_new_rock:
 	moveq	#2,d1
 	bsr	rnd_range
 	move.w	d0,RK_VAR(a0)
-	move.w	(sp),d2			; size: small ones are faster
-	add.w	d2,d2
-	add.w	#3,d2
+	move.w	2(sp),d2		; size (the low word of the saved d0!): small
+	addq.w	#3,d2			; ones a little faster (3/4/5)
 	moveq	#41,d1
 	bsr	rnd_range
 	add.w	#24,d0
