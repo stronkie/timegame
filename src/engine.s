@@ -73,7 +73,12 @@ start:
 	sub.l	a1,a1
 	jsr	_LVOFindTask(a6)
 	move.l	d0,a4
-	cmp.l	#'TIME',d7		; started by the loader: it owns the WB message
+	cmp.b	#13,8(a4)		; a process: no DOS requesters (a write
+	bne	.npr			; protected disk must not stop the game)
+	move.l	184(a4),old_winptr
+	move.l	#-1,184(a4)
+	move.l	a4,my_proc
+.npr	cmp.l	#'TIME',d7		; started by the loader: it owns the WB message
 	beq	.cli
 	tst.l	172(a4)
 	bne	.cli
@@ -92,6 +97,9 @@ start:
 	jsr	_LVOOpenLibrary(a6)
 	move.l	d0,dosbase
 	beq	st_closegfx
+	lea	ciaaname,a1		; (for ciaa_serve)
+	jsr	-498(a6)		; OpenResource
+	move.l	d0,ciaa_res
 
 	move.l	gfxbase,a6
 	move.l	34(a6),oldview
@@ -113,7 +121,11 @@ shutdown:
 	jsr	_LVOWaitTOF(a6)
 	jsr	_LVOWaitTOF(a6)
 	move.l	38(a6),CUSTOM+$80
-	move.l	4.w,a6
+	move.l	my_proc,d0
+	beq	.nwp
+	move.l	d0,a0
+	move.l	old_winptr,184(a0)
+.nwp	move.l	4.w,a6
 	move.l	dosbase,a1
 	jsr	_LVOCloseLibrary(a6)
 st_closegfx
@@ -203,7 +215,7 @@ hw_restore:
 	jsr	_LVODisownBlitter(a6)
 	move.l	4.w,a6
 	jsr	_LVOPermit(a6)
-	rts
+	bra	ciaa_serve
 
 ; os_on / os_off: give the system back for a moment to load a file, keep
 ; our copper list (the picture stays on the screen)
@@ -225,14 +237,38 @@ os_on:
 	and.w	#$ffd0,d0		; (no sprites, no sound)
 	or.w	#$8000,d0
 	move.w	d0,$96(a5)
-	move.w	old_intena,d0
-	or.w	#$c000,d0
+	move.w	#$a008,$9c(a5)		; let the system read both CIAs: a timer
+	move.w	old_intena,d0		; that ran out while we had the machine
+	or.w	#$c000,d0		; (drive motor, timer.device) gets served
 	move.w	d0,$9a(a5)
 	move.l	gfxbase,a6
 	jsr	_LVODisownBlitter(a6)
 	move.l	4.w,a6
 	jsr	_LVOPermit(a6)
+	bsr	ciaa_serve
 	movem.l	(sp)+,d0-d1/a0-a1/a5-a6
+	rts
+
+; ciaa_serve: our keyboard poll reads the CIA-A ICR, which also clears the
+; timer flags the system's timer.device waits for. Without them every Delay,
+; drive motor timeout and filesystem flush hangs after we gave the machine
+; back (the save on disk froze the game). Hand the flags we ate to the
+; system through ciaa.resource SetICR, so its handlers still run.
+ciaa_serve:
+	movem.l	d0-d1/a0-a1/a6,-(sp)
+	move.l	ciaa_res,d1
+	beq	.x
+	move.w	#$4000,CUSTOM+$9a
+	moveq	#0,d0
+	move.b	ciaa_eaten,d0
+	sf	ciaa_eaten
+	move.w	#$c000,CUSTOM+$9a
+	tst.b	d0
+	beq	.x
+	or.b	#$80,d0
+	move.l	d1,a6
+	jsr	-24(a6)			; SetICR
+.x	movem.l	(sp)+,d0-d1/a0-a1/a6
 	rts
 os_off:
 	movem.l	d0-d1/a0-a1/a5-a6,-(sp)
@@ -243,10 +279,10 @@ os_off:
 	jsr	_LVOForbid(a6)
 	lea	CUSTOM,a5
 	move.w	#$7fff,$9a(a5)
-	move.w	#$7fff,$9c(a5)
-	move.l	#vbl_irq,$6c.w
+	move.w	#$5ff5,$9c(a5)		; keep pending CIA (ports, exter) and
+	move.l	#vbl_irq,$6c.w		; disk-block irqs for the system
 	move.l	#copperlist,$80(a5)
-	move.w	#$07ff,$96(a5)
+	move.w	#$07ef,$96(a5)		; never cut the disk DMA mid-transfer
 	move.w	#$83c0,$96(a5)
 	move.w	#$800f,$96(a5)
 	st	irq_installed
@@ -1317,7 +1353,10 @@ time_str:
 ;==============================================================================
 ; poll_keys (vertical blank): the keyboard (CIA-A serial port)
 poll_keys:
-	move.b	$bfed01,d1
+	move.b	$bfed01,d1		; (reading the ICR clears every CIA-A
+	move.b	d1,d0			; flag: keep the timer ones for the
+	and.b	#$17,d0			; system, see ciaa_serve)
+	or.b	d0,ciaa_eaten
 	btst	#3,d1
 	beq	.x
 	move.b	$bfec01,d2

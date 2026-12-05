@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.4
+Stronkie's Time Arcade  V0.4.1
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -59,6 +59,10 @@ MEDALS, MARATHON AND THE SECRET ERA
   (TimeArcade.sav) - keep the disk write-enabled.
 
 CHANGES
+  V0.4.1 (05-12-2026)  Fix: after clearing an era the game froze when it
+        saved to the disk, so the next game never started. The keyboard
+        code took the system's timer signals away; now the system gets
+        them back and the save and every disk load after it work.
   V0.4  (05-12-2026)  Medals (gold/silver/bronze) for every era, a high
         score board and Pixel the robot with hints in the Time Arcade,
         name entry for high scores, the special menu with Marathon mode

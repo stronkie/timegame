@@ -56,6 +56,9 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.4.1 (05-12-2026)
+- Fix: after clearing an era the game froze while saving to the disk, so the next game never started. The keyboard code took the system's timer signals away; now the system gets them back, and the save and every disk load after it work.
+
 ### V0.4 (05-12-2026)
 - Medals per era (time based: gold / silver / bronze), best times; medals on the cabinets.
 - High score board on the hub wall (pages), name entry; Pixel the robot gives hints.

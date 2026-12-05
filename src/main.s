@@ -31,7 +31,7 @@ game_main:
 	bsr	set_fade
 	move.l	#$12345678,seed
 	ifd	TESTERA
-	ifd	TESTSAVE
+	ifeq	TESTSAVE-1
 	move.b	#3,sv_medals		; (test: a save at the start)
 	bsr	save_save
 	endc
@@ -1877,6 +1877,7 @@ era10_fname	dc.b	'Era10.pic',0
 
 gfxname		dc.b	'graphics.library',0
 dosname		dc.b	'dos.library',0
+ciaaname	dc.b	'ciaa.resource',0
 	include	"version.i"
 str_demo	dc.b	'FREE DEMO',0
 str_credit	dc.b	'CREATED BY MARK STRONKS, STRONKIE SOFT',0
@@ -2058,10 +2059,15 @@ bobs:	incbin	"bobs.bin"
 ;==============================================================================
 	section	vars,bss
 stacksave	ds.l	1
+old_winptr	ds.l	1
+my_proc		ds.l	1
 main_sp		ds.l	1
 wbmsg		ds.l	1
 gfxbase		ds.l	1
 dosbase		ds.l	1
+ciaa_res	ds.l	1
+ciaa_eaten	ds.b	1
+	even
 oldview		ds.l	1
 old_vbl		ds.l	1
 old_intena	ds.w	1
