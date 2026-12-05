@@ -6,7 +6,7 @@
 ;==============================================================================
 B9_W		equ	10
 B9_H		equ	WELL_ROWS
-B9_GOAL		equ	10
+B9_RISE		equ	50*9		; boss: a junk row every 9 seconds
 B9_NX		equ	254		; the NEXT box
 B9_NY		equ	50
 
@@ -22,8 +22,18 @@ g9_blocks:
 .c	clr.b	(a0)+
 	dbf	d0,.c
 	clr.w	g9_lines
-	move.w	#36,g9_speed
-	bsr	g9_hud
+	move.w	cur_level,d0		; V0.5: goal and speed per level
+	add.w	d0,d0
+	lea	g9_goals,a0
+	move.w	(a0,d0.w),g9_goal
+	lea	g9_bases,a0
+	move.w	(a0,d0.w),g9_speed
+	clr.w	g9_bt
+	cmp.w	#3,cur_level		; the boss: two rows of junk to start
+	bne	.nb
+	bsr	g9_rise
+	bsr	g9_rise
+.nb	bsr	g9_hud
 	moveq	#7,d1
 	bsr	rnd_range
 	move.w	d0,g9_next
@@ -114,12 +124,30 @@ g9_blocks:
 	bsr	g9_draw
 	bra	.next
 .lock	bsr	g9_lock
-	cmp.w	#B9_GOAL,g9_lines
+	move.w	g9_lines,d0
+	cmp.w	g9_goal,d0
 	bhs	.won
 	bsr	g9_spawn
 	tst.w	d0
 	bne	.lost
-.next	bsr	frame_end
+.next	cmp.w	#3,cur_level		; the boss pushes up a row of junk
+	bne	.nr2
+	addq.w	#1,g9_bt
+	cmp.w	#B9_RISE,g9_bt
+	blo	.nr2
+	clr.w	g9_bt
+	bsr	g9_erase
+	bsr	g9_rise
+	tst.w	d0
+	bne	.lost
+	move.w	g9_x,d0			; the piece goes up with it if it must
+	move.w	g9_y,d1
+	move.w	g9_rot,d3
+	bsr	g9_fits
+	bne	.pok
+	subq.w	#1,g9_y
+.pok	bsr	g9_draw
+.nr2	bsr	frame_end
 	bsr	common_keys
 	tst.w	d0
 	beq	.loop
@@ -359,7 +387,10 @@ g9_lock:
 	bsr	add_score
 	move.w	g9_lines,d0		; faster
 	mulu	#3,d0
-	moveq	#36,d1
+	move.w	cur_level,d1
+	add.w	d1,d1
+	lea	g9_bases,a1
+	move.w	(a1,d1.w),d1
 	sub.w	d0,d1
 	cmp.w	#8,d1
 	bge	.sp
@@ -435,6 +466,63 @@ g9_clear_row:
 	movem.l	(sp)+,d0-d7/a0-a3
 	rts
 
+; g9_rise (boss): everything one row up, a row of junk with one hole at the
+; bottom -> d0 = 1 when the top row was not empty (the well overflows)
+g9_rise:
+	movem.l	d1-d7/a0-a1,-(sp)
+	lea	g9_grid,a0
+	moveq	#B9_W-1,d1
+.t	tst.b	(a0)+
+	bne	.over
+	dbf	d1,.t
+	lea	g9_grid,a0
+	lea	B9_W(a0),a1
+	move.w	#B9_W*(B9_H-1)-1,d1
+.m	move.b	(a1)+,(a0)+
+	dbf	d1,.m
+	moveq	#B9_W,d1
+	bsr	rnd_range
+	move.w	d0,d2			; the hole
+	moveq	#0,d1
+.b	moveq	#17,d3
+	cmp.w	d1,d2
+	bne	.f
+	moveq	#0,d3
+.f	move.b	d3,(a0)+
+	addq.w	#1,d1
+	cmp.w	#B9_W,d1
+	blo	.b
+	moveq	#SFX_LOSE,d0
+	bsr	sfx
+	bsr	g9_redraw
+	moveq	#0,d0
+	movem.l	(sp)+,d1-d7/a0-a1
+	rts
+.over	moveq	#1,d0
+	movem.l	(sp)+,d1-d7/a0-a1
+	rts
+
+; g9_redraw: the whole well from the grid
+g9_redraw:
+	movem.l	d0-d4/a0,-(sp)
+	lea	g9_grid,a0
+	moveq	#0,d1
+.r	moveq	#0,d0
+.c	moveq	#0,d4
+	move.b	(a0)+,d4
+	bsr	g9_cell
+	addq.w	#1,d0
+	cmp.w	#B9_W,d0
+	blo	.c
+	addq.w	#1,d1
+	cmp.w	#B9_H,d1
+	blo	.r
+	movem.l	(sp)+,d0-d4/a0
+	rts
+
+g9_goals:	dc.w	5,8,10,8	; lines per level (boss: 8 with the junk)
+g9_bases:	dc.w	36,30,24,28	; frames per row at the start
+
 g9_hud:
 	movem.l	d0-d4/a0-a1,-(sp)
 	move.w	#252,d0
@@ -452,8 +540,11 @@ g9_hud:
 	bsr	num_str
 	bsr	strcpy
 	move.b	#'/',(a1)+
-	move.b	#'1',(a1)+
-	move.b	#'0',(a1)+
+	moveq	#0,d0
+	move.w	g9_goal,d0
+	moveq	#2,d1
+	bsr	num_str
+	bsr	strcpy
 	clr.b	(a1)
 	lea	linebuf,a0
 	move.w	#256,d0
@@ -481,8 +572,8 @@ g9_shapes:
 	dc.b	0,0,0,1,1,1,2,1, 1,0,2,0,1,1,1,2, 0,1,1,1,2,1,2,2, 1,0,1,1,0,2,1,2
 	dc.b	2,0,0,1,1,1,2,1, 1,0,1,1,1,2,2,2, 0,1,1,1,2,1,0,2, 0,0,1,0,1,1,1,2
 g9_cols:	dc.b	6,11,23,13,9,5,15,0	; Stronkie colours
-g9_hi:		dc.b	0,7,0,0,0,6,7,0,0,24,0,29,0,29,0,29,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0
-g9_lo:		dc.b	0,0,0,0,0,4,4,0,0,8,0,10,0,12,0,10,0,0,0,0,0,0,0,22,0,0,0,0,0,0,0,0
+g9_hi:		dc.b	0,7,0,0,0,6,7,0,0,24,0,29,0,29,0,29,0,18,0,0,0,0,0,1,0,0,0,0,0,0,0,0
+g9_lo:		dc.b	0,0,0,0,0,4,4,0,0,8,0,10,0,12,0,10,0,16,0,0,0,0,0,22,0,0,0,0,0,0,0,0
 	even
 g9_kicks:	dc.w	0,-1,1
 g9_points:	dc.w	100,300,500,800
@@ -500,4 +591,6 @@ g9_t		ds.w	1
 g9_rep		ds.w	1
 g9_speed	ds.w	1
 g9_lines	ds.w	1
+g9_goal		ds.w	1
+g9_bt		ds.w	1
 	section	code,code

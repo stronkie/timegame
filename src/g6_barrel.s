@@ -29,7 +29,18 @@ g6_barrel:
 	move.w	g6_lives,d0
 	bsr	hud_lives
 	clr.w	g6_hamtaken
-	bsr	g6_reset
+	; V0.5: the beast throws faster in every level; from level 3 the barrels
+	; roll faster; the boss: climb to the top 3 times to beat the beast
+	lea	g6_lvthrow,a0
+	move.w	cur_level,d0
+	add.w	d0,d0
+	move.w	(a0,d0.w),g6_tbase
+	clr.w	g6_bhp
+	cmp.w	#3,cur_level
+	bne	.nb
+	move.w	#3,g6_bhp
+	bsr	g6_show_bhp
+.nb	bsr	g6_reset
 	; the hammer lies on its girder
 	bsr	g6_draw_hammer_bg
 .loop	bsr	frame_begin
@@ -44,7 +55,16 @@ g6_barrel:
 	bra	.bar
 .alive	bsr	g6_player
 	cmp.w	#B6_TOP,g6_lv
-	beq	.won
+	bne	.bar
+	cmp.w	#1,g6_bhp		; the boss: up 3 times
+	bls	.won
+	subq.w	#1,g6_bhp
+	bsr	g6_show_bhp
+	moveq	#SFX_WIN,d0
+	bsr	sfx
+	move.l	#1000,d0
+	bsr	add_score
+	bsr	g6_reset
 .bar	bsr	g6_beast
 	bsr	g6_barrels
 	cmp.w	#P_DEAD,g6_state
@@ -351,6 +371,31 @@ g6_die:
 	moveq	#SFX_LOSE,d0
 	bra	sfx
 
+g6_show_bhp:				; BEAST <<< (top left, under the HUD)
+	movem.l	d0-d4/a0,-(sp)
+	moveq	#8,d0
+	moveq	#20,d1
+	moveq	#80,d2
+	moveq	#8,d3
+	bsr	restore_rect
+	tst.w	g6_bhp
+	beq	.x
+	lea	str_beast,a0
+	moveq	#8,d0
+	moveq	#20,d1
+	moveq	#14,d2
+	bsr	print_sh
+	move.w	g6_bhp,d3
+	subq.w	#1,d3
+	moveq	#56,d0
+	lea	str_heart,a0
+	moveq	#9,d2
+.l	bsr	print
+	addq.w	#8,d0
+	dbf	d3,.l
+.x	movem.l	(sp)+,d0-d4/a0
+	rts
+
 g6_beast:
 	tst.w	g6_arms
 	beq	.t
@@ -379,9 +424,9 @@ g6_beast:
 .t	subq.w	#1,g6_throw
 	bgt	.x
 	move.w	#24,g6_arms
-	moveq	#61,d1
+	moveq	#41,d1
 	bsr	rnd_range
-	add.w	#80,d0
+	add.w	g6_tbase,d0
 	move.w	d0,g6_throw
 .x	rts
 
@@ -403,7 +448,12 @@ g6_barrels:
 	btst	#0,g6_t+1
 	beq	.r1
 	add.w	d2,BR_X(a2)
-.r1	move.w	BR_X(a2),d3
+.r1	cmp.w	#2,cur_level		; from level 3: 2 pixels a frame
+	blo	.r2
+	btst	#0,g6_t+1
+	bne	.r2
+	add.w	d2,BR_X(a2)
+.r2	move.w	BR_X(a2),d3
 	addq.w	#8,d3
 	tst.w	BR_LV(a2)
 	bne	.nz
@@ -635,6 +685,9 @@ g6_draw:
 .x	rts
 
 	section	data,data
+g6_lvthrow	dc.w	110,80,60,40
+str_beast	dc.b	'BEAST',0
+	even
 str_hero	dc.b	'MY HERO!',0
 	even
 
@@ -655,6 +708,8 @@ g6_hamtaken	ds.w	1
 g6_lives	ds.w	1
 g6_dead		ds.w	1
 g6_throw	ds.w	1
+g6_tbase	ds.w	1
+g6_bhp		ds.w	1
 g6_arms		ds.w	1
 g6_t		ds.w	1
 	section	code,code

@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.4.1 - FREE DEMO
+Stronkie's Time Arcade  V0.5 - FREE DEMO
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -46,9 +46,33 @@ THE NINE ERAS (in this order)
                       platform under an enemy to flip it, then kick it
                       away. 3 rounds. Your brother helps you.
   1984 BLOCK DROP     Left/Right, fire or Up rotates, Down drops faster.
-                      Clear 10 lines for the final crystal.
+                      Clear the lines for the final crystal.
 
   Win a game = 1 Time Crystal.  All 9 = the final ending.
+
+LEVELS AND BOSSES (new in V0.5)
+  Every era has 3 levels and a boss. You beat the era (and get its
+  crystal) when the boss is down; the HUD shows L1 L2 L3 or B!.
+  1972 Faster robot every level; boss: the Mega Robot with a huge bat.
+       From level 2 a GEM in the middle doubles your next point.
+  1976 New brick patterns; capsules: heart = a life, POWER = slow
+       ball; boss: the Brick Boss throws fireballs (12 hits).
+  1978 More rows and faster bombs, a bonus GEM flyer for a life;
+       boss: the mothership drops bombs (15 hits).
+  1979 3, 4 and 5 rocks; Down = hyperspace; boss: a saucer that
+       shoots at you (10 hits).
+  1980 Faster blobs, shorter power time, a freeze GEM after 60
+       pellets; boss: King Blob, eat him 3 times.
+  1981 Barrels come faster and roll quicker; boss: climb to the top
+       3 times to beat the Beast.
+  1982 Areas 1-3, 4-6 and 7-9 (3 gems each); boss: the temple with 3
+       guardian gems and fireballs.
+  1983 Rounds 1-3; coins for every kick; boss: King Crab and his 3
+       crabs.
+  1984 Clear 5, 8 and 10 lines, faster every level; boss: clear 8
+       lines while the Block Boss pushes up a row of junk every 9
+       seconds.
+  The medal times count the whole era (all levels and the boss).
 
 MEDALS, MARATHON AND THE SECRET ERA
   Every era gives a medal for your time: gold, silver or bronze (the
@@ -61,6 +85,10 @@ MEDALS, MARATHON AND THE SECRET ERA
   (TimeArcade.sav) - keep the disk write-enabled.
 
 CHANGES
+  V0.5  (05-12-2026)  3 levels and a boss in every era (see LEVELS
+        AND BOSSES). New main menu and loading picture (Stronkie at the
+        time portal) and a new Time Arcade hall picture, both by Mark.
+        Longer medal times for the longer eras. Includes the V0.4.1 fix.
   V0.4.1 (05-12-2026)  Fix: after clearing an era the game froze when it
         saved to the disk, so the next game never started. The keyboard
         code took the system's timer signals away; now the system gets

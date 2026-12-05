@@ -9,6 +9,7 @@ B2_PADY		equ	226		; the surface of the paddle
 B2_BOBY		equ	B2_PADY		; the board BOB (paddle, Stronkie under it)
 B2_PW		equ	32
 B2_NBRICKS	equ	BRICK_COLS*BRICK_ROWS
+B2_BOSSY	equ	64
 
 	section	code,code
 g2_bricks:
@@ -20,10 +21,13 @@ g2_bricks:
 .f	move.b	#1,(a0)+
 	dbf	d0,.f
 	move.w	#B2_NBRICKS,b2_left
+	bsr	b2_layout		; V0.5: the bricks of this level (or the boss)
 	move.w	#3,b2_lives
 	move.w	b2_lives,d0
 	bsr	hud_lives
 	move.w	#144,b2_px
+	clr.w	b2_cap
+	clr.w	b2_fire
 	bsr	b2_newball
 .loop	bsr	frame_begin
 	move.b	joy_held,d1
@@ -64,7 +68,17 @@ g2_bricks:
 	tst.w	b2_lives
 	beq	.lost
 	bsr	b2_newball
-.draw	lea	bobs+B_BOARD,a0
+.draw	bsr	b2_extras
+	tst.w	d0
+	beq	.nx
+	subq.w	#1,b2_lives		; hit by the boss' fireball
+	move.w	b2_lives,d0
+	bsr	hud_lives
+	moveq	#SFX_LOSE,d0
+	bsr	sfx
+	tst.w	b2_lives
+	beq	.lost
+.nx	lea	bobs+B_BOARD,a0
 	move.w	b2_px,d0
 	move.w	#B2_BOBY,d1
 	bsr	bob
@@ -76,7 +90,10 @@ g2_bricks:
 	bsr	bob
 	bsr	frame_end
 	tst.w	b2_left
+	bne	.nw
+	tst.w	b2_bhp			; (the boss level: the boss must go too)
 	beq	.won
+.nw
 	bsr	common_keys
 	tst.w	d0
 	beq	.loop
@@ -96,7 +113,189 @@ b2_newball:
 	move.w	#1,b2_stuck
 	move.w	#24,b2_vx
 	move.w	#-40,b2_vy
-	move.w	#40,b2_speed
+	move.w	cur_level,d0		; faster in the later levels
+	lsl.w	#2,d0
+	add.w	#40,d0
+	move.w	d0,b2_speed
+	rts
+
+; b2_layout: level 1 the lower 3 rows, level 2 a checker board, level 3 all,
+; the boss: no bricks but the Brick Boss (12 hits)
+b2_layout:
+	clr.w	b2_bhp
+	move.w	cur_level,d0
+	cmp.w	#2,d0
+	beq	.x
+	moveq	#0,d6			; row
+.r	moveq	#0,d5			; column
+.c	move.w	cur_level,d0
+	beq	.l1
+	cmp.w	#1,d0
+	beq	.l2
+	bra	.del			; the boss: every brick goes
+.l1	cmp.w	#3,d6
+	bhs	.keep
+	bra	.del
+.l2	move.w	d5,d0
+	add.w	d6,d0
+	btst	#0,d0
+	beq	.keep
+.del	move.w	d6,d0
+	mulu	#BRICK_COLS,d0
+	add.w	d5,d0
+	lea	b2_bricks,a0
+	clr.b	(a0,d0.w)
+	subq.w	#1,b2_left
+	move.w	d5,d0
+	mulu	#BRICK_W,d0
+	add.w	#BRICK_X0,d0
+	move.w	d6,d1
+	mulu	#BRICK_H,d1
+	add.w	#BRICK_Y0,d1
+	moveq	#BRICK_W-1,d2
+	moveq	#BRICK_H-1,d3
+	bsr	restore_rect
+.keep	addq.w	#1,d5
+	cmp.w	#BRICK_COLS,d5
+	blo	.c
+	addq.w	#1,d6
+	cmp.w	#BRICK_ROWS,d6
+	blo	.r
+	cmp.w	#3,cur_level
+	bne	.x
+	move.w	#12,b2_bhp
+	move.w	#144,b2_bossx
+	move.w	#1,b2_bossd
+	move.w	#90,b2_firet
+.x	rts
+
+; b2_extras: the boss, his fireball, the capsules -> d0 = 1 when the fireball hit Stronkie
+b2_extras:
+	moveq	#0,d7
+	tst.w	b2_bhp
+	beq	.cap
+	; the boss moves left and right, shoots now and then
+	move.w	b2_bossd,d0
+	add.w	d0,b2_bossx
+	cmp.w	#B2_LEFT,b2_bossx
+	bgt	.b1
+	neg.w	b2_bossd
+.b1	cmp.w	#B2_RIGHT-32,b2_bossx
+	blt	.b2
+	neg.w	b2_bossd
+.b2	subq.w	#1,b2_firet
+	bgt	.bh
+	move.w	#80,b2_firet
+	tst.w	b2_fire
+	bne	.bh
+	move.w	#1,b2_fire
+	move.w	b2_bossx,d0
+	add.w	#14,d0
+	move.w	d0,b2_firex
+	move.w	#B2_BOSSY+24,b2_firey
+	moveq	#SFX_SHOOT,d0
+	bsr	sfx
+.bh	; the ball hits the boss?
+	move.w	b2_bx,d0
+	asr.w	#4,d0
+	addq.w	#8,d0
+	sub.w	b2_bossx,d0
+	cmp.w	#40,d0
+	bhs	.bd
+	move.w	b2_by,d0
+	asr.w	#4,d0
+	addq.w	#8,d0
+	sub.w	#B2_BOSSY,d0
+	cmp.w	#31,d0
+	bhs	.bd
+	tst.w	b2_bhit			; (once per touch)
+	bne	.bd2
+	move.w	#1,b2_bhit
+	neg.w	b2_vy
+	move.w	b2_vy,d0
+	add.w	d0,b2_by
+	add.w	d0,b2_by
+	subq.w	#1,b2_bhp
+	move.l	#200,d0
+	bsr	add_score
+	moveq	#SFX_BREAK,d0
+	bsr	sfx
+	tst.w	b2_bhp
+	bne	.bd2
+	move.l	#3000,d0
+	bsr	add_score
+	moveq	#SFX_WIN,d0
+	bsr	sfx
+	bra	.cap
+.bd	clr.w	b2_bhit
+.bd2	lea	bobs+B_BRICKBOSS,a0
+	move.w	b2_bossx,d0
+	move.w	#B2_BOSSY,d1
+	bsr	bob
+.cap	; the fireball
+	tst.w	b2_fire
+	beq	.nf
+	addq.w	#2,b2_firey
+	cmp.w	#240,b2_firey
+	blt	.f1
+	clr.w	b2_fire
+	bra	.nf
+.f1	move.w	b2_firey,d1
+	cmp.w	#B2_PADY-6,d1
+	blt	.fd
+	cmp.w	#B2_PADY+12,d1
+	bgt	.fd
+	move.w	b2_firex,d0
+	sub.w	b2_px,d0
+	addq.w	#4,d0
+	cmp.w	#B2_PW+4,d0
+	bhs	.fd
+	clr.w	b2_fire
+	moveq	#1,d7
+	bra	.nf
+.fd	lea	bobs+B_ESHOT,a0
+	move.w	b2_firex,d0
+	move.w	b2_firey,d1
+	bsr	bob
+.nf	; the capsule (from level 2): heart = a ball more, blue = slower
+	tst.w	b2_cap
+	beq	.x
+	addq.w	#1,b2_capy
+	cmp.w	#240,b2_capy
+	blt	.c1
+	clr.w	b2_cap
+	bra	.x
+.c1	move.w	b2_capy,d1
+	cmp.w	#B2_PADY-8,d1
+	blt	.cd
+	move.w	b2_capx,d0
+	sub.w	b2_px,d0
+	addq.w	#8,d0
+	cmp.w	#B2_PW+8,d0
+	bhs	.cd
+	clr.w	b2_cap
+	moveq	#SFX_POWER,d0
+	bsr	sfx
+	move.l	#100,d0
+	bsr	add_score
+	cmp.w	#1,b2_capt
+	beq	.slow
+	cmp.w	#5,b2_lives
+	bhs	.x
+	addq.w	#1,b2_lives
+	move.w	b2_lives,d0
+	bsr	hud_lives
+	bra	.x
+.slow	move.w	#36,b2_speed
+	bra	.x
+.cd	lea	bobs+B_HEART,a0
+	cmp.w	#1,b2_capt
+	bne	.cg
+	lea	bobs+B_POWER,a0
+.cg	move.w	b2_capx,d0
+	move.w	b2_capy,d1
+	bsr	bob
+.x	move.w	d7,d0
 	rts
 
 ; b2_move -> d0 = 1 when the ball fell out
@@ -234,7 +433,32 @@ b2_bricks_hit:
 	moveq	#SFX_BREAK,d0
 	bsr	sfx
 	movem.l	(sp)+,d0-d1/d4
-	moveq	#BRICK_ROWS,d0		; higher rows score more
+	tst.w	cur_level		; V0.5: now and then a capsule falls out
+	beq	.nc
+	tst.w	b2_cap
+	bne	.nc
+	movem.l	d0-d1,-(sp)
+	moveq	#6,d1
+	bsr	rnd_range
+	move.w	d0,d2
+	movem.l	(sp)+,d0-d1
+	tst.w	d2
+	bne	.nc
+	move.w	#1,b2_cap
+	move.w	d0,d2
+	mulu	#BRICK_W,d2
+	add.w	#BRICK_X0+4,d2
+	move.w	d2,b2_capx
+	move.w	d1,d2
+	mulu	#BRICK_H,d2
+	add.w	#BRICK_Y0,d2
+	move.w	d2,b2_capy
+	movem.l	d0-d1,-(sp)
+	moveq	#2,d1
+	bsr	rnd_range
+	move.w	d0,b2_capt
+	movem.l	(sp)+,d0-d1
+.nc	moveq	#BRICK_ROWS,d0		; higher rows score more
 	sub.w	d1,d0
 	mulu	#10,d0
 	bsr	add_score
@@ -260,6 +484,18 @@ b2_speed	ds.w	1
 b2_stuck	ds.w	1
 b2_lives	ds.w	1
 b2_left		ds.w	1
+b2_bhp		ds.w	1
+b2_bhit		ds.w	1
+b2_bossx	ds.w	1
+b2_bossd	ds.w	1
+b2_firet	ds.w	1
+b2_fire		ds.w	1
+b2_firex	ds.w	1
+b2_firey	ds.w	1
+b2_cap		ds.w	1
+b2_capx		ds.w	1
+b2_capy		ds.w	1
+b2_capt		ds.w	1
 b2_bricks	ds.b	B2_NBRICKS
 	even
 	section	code,code

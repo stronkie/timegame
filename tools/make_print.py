@@ -17,7 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = os.environ.get('VER', '0.4')
+VER = os.environ.get('VER', '0.5')
 FONT = open(os.path.join(ROOT, 'build', 'gen', 'font8.bin'), 'rb').read()
 SHOT = lambda n: os.path.join(ROOT, 'screenshots', 'StronkiesTimeArcade_%s.png' % n)
 ERA = lambda i: os.path.join(ROOT, 'art', 'src', ['01_stronk-ball_1972', '02_brick-breaker_1976', '03_star-invaders_1978',
@@ -45,7 +45,9 @@ ERAS = [('1972', 'STRONK-BALL', 'Up / Down', 'Stronkie is the left paddle, a rob
         ('1981', 'BARREL BEAST', 'Left / Right, fire jumps, Up / Down on ladders', 'Climb the girders and ladders to your friend at the top. The big friendly beast rolls barrels down: jump over them, or grab the hammer and smash them. 3 lives.'),
         ('1982', 'JUNGLE JUMP', 'Left / Right, fire or Up jumps', 'Run right through 10 jungle areas. Jump over pits, thorny vines, snakes and rolling logs. Collect the 10 Star Gems and reach the temple. 3 lives.'),
         ('1983', 'PIPE BROS.', 'Left / Right, Up jumps, fire kicks', 'Enemies come out of the pipes. Bump the platform under one to flip it, then kick it away. Your brother helps you (or a friend with a joystick in port 1). 3 rounds.'),
-        ('1984', 'BLOCK DROP', 'Left / Right, fire or Up rotates, Down drops', 'Falling blocks of 4 squares in 7 shapes, in Stronkie colours. Make full lines to clear them. Clear 10 lines for the final crystal.')]
+        ('1984', 'BLOCK DROP', 'Left / Right, fire or Up rotates, Down drops', 'Falling blocks of 4 squares in 7 shapes, in Stronkie colours. Make full lines to clear them. Clear the lines for the final crystal.')]
+BOSS = ['the Mega Robot', 'the Brick Boss', 'the mothership', 'the saucer', 'King Blob', 'the Beast (3 climbs)', 'the temple guardians', 'King Crab', 'the Block Boss (junk rows)']
+ERAS = [(a, b, c, d + ' 3 levels, then the boss: %s.' % BOSS[i]) for i, (a, b, c, d) in enumerate(ERAS)]
 
 def pixtext(c, s, x, y, px, col=None, rows=None, shadow=None, center=False):
     w = len(s) * 8 * px

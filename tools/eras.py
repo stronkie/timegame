@@ -628,7 +628,7 @@ def era_blocks(G):
     for y in range(big.height):
         for x in range(big.width):
             if bp[x, y] != G['T'] and 6 + x < W and 140 + y < H: px[6 + x, 140 + y] = G['PALRGB'][bp[x, y]]
-    for (s, y, c) in (('CLEAR', 36, 9), ('10 LINES', 48, 9), ('FOR THE', 68, 6), ('FINAL', 80, 6), ('CRYSTAL!', 92, 6)):
+    for (s, y, c) in (('CLEAR', 36, 9), ('THE LINES', 48, 9), ('FOR THE', 68, 6), ('FINAL', 80, 6), ('CRYSTAL!', 92, 6)):
         text_rgb(im, G, 8, y, s, c, shadow=0)
     crt(im)
     clean = im.copy()
@@ -640,13 +640,13 @@ ERAS = [era_ball, era_bricks, era_invaders, era_rocks, era_maze, era_barrel, era
 def to12(c): return tuple((v + 8) // 17 for v in c)
 def from12(c): return tuple(v * 17 for v in c)
 
-def build_palette(imgs, base_pal, pinned, sky, sky_idx=31):
+def build_palette(imgs, base_pal, pinned, sky, sky_idx=31, keep_game=True):
     """base_pal: 32 12-bit words; pinned: indices that keep their game colour.
     The free entries get the colours the images need most (greedy on the error)."""
-    fixed = set(range(22)) | set(pinned)
+    fixed = (set(range(22)) if keep_game else set()) | set(pinned)
     if sky: fixed.add(sky_idx)
     pal = [from12(((w >> 8) & 15, (w >> 4) & 15, w & 15)) for w in base_pal]
-    free = [i for i in range(22, 32) if i not in fixed]
+    free = [i for i in range(32) if i not in fixed]
     # colour histogram of the images (12 bit)
     hist = {}
     for im in imgs:
@@ -838,4 +838,65 @@ def picture_sky(G):
     R(im, 8, H - 22, W - 9, H - 9, '#124'); R(im, 8, H - 22, W - 9, H - 22, '#47e')
     text_rgb(im, G, 16, H - 19, 'PRESS FIRE TO START', 11, shadow=0)
     text_rgb(im, G, 208, H - 19, 'GOLD STAR!', 9, shadow=0)
+    return im
+
+# =========================================================================== Mark's pictures
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+def quantize_dither(im, pal, usable, amp=28):
+    """ordered (4x4 Bayer) dither onto the usable palette entries - for photos"""
+    out = Image.new('P', im.size, 0)
+    src = im.load(); dst = out.load()
+    cache = {}
+    def dist(a, b):
+        return (a[0] - b[0]) ** 2 * 3 + (a[1] - b[1]) ** 2 * 4 + (a[2] - b[2]) ** 2 * 2
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b = src[x, y]
+            t = (BAYER4[y & 3][x & 3] - 7.5) / 16 * amp
+            c = (max(0, min(255, int(r + t))) >> 2, max(0, min(255, int(g + t))) >> 2, max(0, min(255, int(b + t))) >> 2)
+            if c not in cache:
+                cc = (c[0] << 2, c[1] << 2, c[2] << 2)
+                cache[c] = min(usable, key=lambda i: dist(cc, pal[i]))
+            dst[x, y] = cache[c]
+    return out
+
+def _fill(im, x0, y0, x1, y1, col):
+    ImageDraw.Draw(im).rectangle([x0, y0, x1, y1], fill=col)
+
+def hub_photo(path):
+    """Mark's arcade hall picture as the Time Arcade: the painted text, the
+    kitten and the robots go (the game draws its own), the cabinet screens
+    line up with the game's 34 pixel cabinet grid."""
+    im = Image.open(path).convert('RGB').resize((324, 256), Image.LANCZOS).crop((0, 0, 320, 256))
+    # the kitten and the two robots: the same floor and cabinets 4 cabinets on
+    im.paste(im.crop((136, 172, 136 + 86, 234)), (0, 172))
+    # the stats bar (the game prints CRYSTALS / SCORE / TIME there)
+    _fill(im, 34, 47, 285, 62, (36, 62, 78))
+    _fill(im, 35, 48, 284, 61, (6, 9, 18))
+    # the score board: dark LEDs, the game prints the pages
+    _fill(im, 95, 64, 225, 90, (22, 15, 12))
+    px = im.load()
+    for y in range(65, 90, 2):
+        for x in range(96, 225, 2):
+            px[x, y] = (40, 26, 18)
+    # the bottom strip (Pixel the robot's hints)
+    _fill(im, 0, 234, 319, 255, (6, 7, 10))
+    _fill(im, 0, 234, 319, 234, (30, 34, 44))
+    return im
+
+def title_photo(path):
+    """Mark's portal picture as the main menu: 320 wide, the old version
+    plaque blanked, the bottom darker for the menu text"""
+    src = Image.open(path).convert('RGB')
+    h = src.height * 320 // src.width
+    im = src.resize((320, h), Image.LANCZOS).crop((0, 0, 320, 256))
+    px = im.load()
+    # the little "v0.3 created by" plaque at the lower left: no old version number
+    _fill(im, 12, 217, 36, 238, (50, 46, 44))
+    for y in range(226, 256):
+        f = 1.0 - (y - 226) / 30 * 0.75
+        for x in range(320):
+            r, g, b = px[x, y]
+            px[x, y] = (int(r * f), int(g * f), int(b * f))
     return im

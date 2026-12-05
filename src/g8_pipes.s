@@ -38,7 +38,13 @@ g8_pipes:
 	move.w	g8_lives,d0
 	bsr	hud_lives
 	clr.w	g8_p2
-	move.w	#1,g8_round
+	; V0.5: level 1-3 = round 1-3, the boss = King Crab (round 4: 3 crabs
+	; one after another, faster every time, with a crown); the coin twist:
+	; every kicked crab drops a coin (+200)
+	move.w	cur_level,d0
+	addq.w	#1,d0
+	move.w	d0,g8_round
+	clr.w	g8_coin
 .round	bsr	g8_start_round
 .loop	bsr	frame_begin
 	addq.w	#1,g8_t
@@ -89,6 +95,7 @@ g8_pipes:
 .en	bsr	g8_enemies
 	bsr	g8_collide
 	bsr	g8_draw
+	bsr	g8_coin_go
 	bsr	frame_end
 	move.w	g8_killed,d0
 	cmp.w	g8_total,d0
@@ -117,9 +124,6 @@ g8_pipes:
 	move.w	#118,d0
 	moveq	#10,d1
 	bsr	restore_band
-	addq.w	#1,g8_round
-	cmp.w	#4,g8_round
-	blo	.round
 .won	bsr	win_pause
 	moveq	#1,d0
 	rts
@@ -131,6 +135,41 @@ g8_pipes:
 .esc	moveq	#-1,d0
 	rts
 
+; the coin: stays a while, Stronkie (or his brother) picks it up
+g8_coin_go:
+	tst.w	g8_coin
+	beq	.x
+	subq.w	#1,g8_coin
+	lea	g8_pl,a2
+	bsr	.take
+	lea	g8_br,a2
+	bsr	.take
+	tst.w	g8_coin
+	beq	.x
+	lea	bobs+B_COIN,a0
+	move.w	g8_coinx,d0
+	move.w	g8_coiny,d1
+	bra	bob
+.take	tst.w	g8_coin
+	beq	.t
+	move.w	E_X(a2),d0
+	sub.w	g8_coinx,d0
+	add.w	#12,d0
+	cmp.w	#24,d0
+	bhs	.t
+	move.w	E_Y(a2),d0
+	asr.w	#4,d0
+	sub.w	g8_coiny,d0
+	cmp.w	#26,d0
+	bhs	.t
+	clr.w	g8_coin
+	move.l	#200,d0
+	bsr	add_score
+	moveq	#SFX_GEM,d0
+	bsr	sfx
+.t	rts
+.x	rts
+
 g8_start_round:
 	lea	g8_en,a0
 	move.w	#B8_NEN*8-1,d0
@@ -139,7 +178,10 @@ g8_start_round:
 	move.w	g8_round,d0
 	add.w	d0,d0
 	addq.w	#2,d0			; 4, 6, 8 enemies
-	move.w	d0,g8_total
+	cmp.w	#4,g8_round
+	bne	.nk
+	moveq	#3,d0			; King Crab: 3 times
+.nk	move.w	d0,g8_total
 	clr.w	g8_killed
 	clr.w	g8_spawned
 	move.w	#60,g8_spawnt
@@ -383,7 +425,17 @@ g8_kicked:
 .r	move.w	d1,EN_DIR(a0)
 	addq.w	#1,g8_killed
 	movem.l	d0-d1/a0,-(sp)
-	move.l	#500,d0
+	tst.w	g8_coin			; a coin drops where it was kicked
+	bne	.nc
+	move.w	#150,g8_coin
+	move.w	EN_X(a0),d0
+	asr.w	#4,d0
+	move.w	d0,g8_coinx
+	move.w	EN_Y(a0),d0
+	asr.w	#4,d0
+	sub.w	#16,d0
+	move.w	d0,g8_coiny
+.nc	move.l	#500,d0
 	bsr	add_score
 	moveq	#SFX_BREAK,d0
 	bsr	sfx
@@ -395,7 +447,11 @@ g8_enemies:
 	move.w	g8_spawned,d0
 	cmp.w	g8_total,d0
 	bhs	.move
-	subq.w	#1,g8_spawnt
+	cmp.w	#4,g8_round		; King Crab: the next only when the last is gone
+	bne	.ns
+	cmp.w	g8_killed,d0
+	bne	.move
+.ns	subq.w	#1,g8_spawnt
 	bgt	.move
 	lea	g8_en,a0
 	moveq	#B8_NEN-1,d1
@@ -516,7 +572,12 @@ g8_out_of_pipe:
 	move.w	g8_round,d0
 	lsl.w	#2,d0
 	add.w	#12,d0			; 16, 20, 24 /16 pixel per frame
-	move.w	d0,EN_SP(a0)
+	cmp.w	#4,g8_round
+	bne	.nk
+	move.w	g8_killed,d0		; King Crab: 24, 30, 36
+	mulu	#6,d0
+	add.w	#24,d0
+.nk	move.w	d0,EN_SP(a0)
 	eor.w	#1,g8_side
 	beq	.r
 	move.w	#28*16,EN_X(a0)
@@ -689,6 +750,13 @@ g8_draw:
 	asr.w	#4,d1
 	sub.w	#14,d1
 	bsr	bob
+	cmp.w	#4,g8_round		; King Crab wears a crown
+	bne	.en
+	cmp.w	#EN_KICK,EN_ST(a2)
+	beq	.en
+	subq.w	#5,d1
+	lea	bobs+B_CROWN,a0
+	bsr	bob
 .en	lea	16(a2),a2
 	dbf	d7,.e
 	; the brother, Stronkie
@@ -750,6 +818,9 @@ g8_round	ds.w	1
 g8_total	ds.w	1
 g8_killed	ds.w	1
 g8_spawned	ds.w	1
+g8_coin		ds.w	1
+g8_coinx	ds.w	1
+g8_coiny	ds.w	1
 g8_spawnt	ds.w	1
 g8_side		ds.w	1
 g8_lives	ds.w	1

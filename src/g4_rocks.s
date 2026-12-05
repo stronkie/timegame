@@ -31,16 +31,28 @@ g4_rocks:
 .cb	clr.w	(a0)+
 	dbf	d0,.cb
 	clr.w	b4_count
-	; four big rocks near the edges
-	moveq	#3,d7
+	; V0.5: big rocks near the edges: 3, 4, 5 - the boss: 2 and the saucer
+	lea	b4_lvrocks,a0
+	move.w	cur_level,d0
+	add.w	d0,d0
+	move.w	(a0,d0.w),d7
+	subq.w	#1,d7
 .nr	moveq	#0,d0
 	bsr	b4_new_rock
 	move.w	d7,d0
 	lsl.w	#1,d0
 	lea	b4_start,a1
 	move.w	(a1,d0.w),RK_X(a0)
-	move.w	8(a1,d0.w),RK_Y(a0)
+	move.w	10(a1,d0.w),RK_Y(a0)
 	dbf	d7,.nr
+	clr.w	b4_bhp
+	clr.w	b4_esh
+	cmp.w	#3,cur_level
+	bne	.nboss
+	move.w	#10,b4_bhp
+	clr.w	b4_bt
+	move.w	#90,b4_bfire
+.nboss
 	bsr	b4_respawn
 	clr.w	b4_dead
 .loop	bsr	frame_begin
@@ -59,6 +71,7 @@ g4_rocks:
 .alive	bsr	b4_ship
 .rocks	bsr	b4_move_rocks
 	bsr	b4_move_bullets
+	bsr	b4_extras
 	tst.w	b4_dead
 	bne	.dr
 	tst.w	b4_inv
@@ -123,7 +136,10 @@ g4_rocks:
 	dbf	d7,.dbl
 	bsr	frame_end
 	tst.w	b4_count
+	bne	.nw
+	tst.w	b4_bhp
 	beq	.won
+.nw
 	bsr	common_keys
 	tst.w	d0
 	beq	.loop
@@ -227,7 +243,24 @@ b4_ship:
 	moveq	#16,d0
 	moveq	#16,d1
 	bsr	b4_wrap
-	; fire
+	; V0.5 twist: down = hyperspace (somewhere else, a moment safe)
+	btst	#J_DOWN,joy_new
+	beq	.nhy
+	move.w	#288,d1
+	bsr	rnd_range
+	lsl.w	#6,d0
+	move.w	d0,b4_x
+	move.w	#200,d1
+	bsr	rnd_range
+	add.w	#B4_TOP+8,d0
+	lsl.w	#6,d0
+	move.w	d0,b4_y
+	clr.w	b4_vx
+	clr.w	b4_vy
+	move.w	#40,b4_inv
+	moveq	#SFX_WARP,d0
+	bsr	sfx
+.nhy	; fire
 	btst	#J_FIRE,joy_new
 	beq	.x
 	lea	b4_bul,a2
@@ -514,6 +547,166 @@ b4_ship_hit:
 	dbf	d6,.r
 	rts
 
+; b4_extras: the boss saucer: swoops around, shoots at the ship, 10 hits
+b4_extras:
+	tst.w	b4_bhp
+	beq	.esh
+	addq.w	#1,b4_bt
+	move.w	b4_bt,d0		; x: a slow sine over the screen, y: a faster one
+	and.w	#$ff,d0
+	add.w	d0,d0
+	lea	sin_tab,a0
+	move.w	(a0,d0.w),d0
+	muls	#130,d0
+	asr.l	#8,d0
+	add.w	#136,d0
+	move.w	d0,b4_bx
+	move.w	b4_bt,d0
+	lsl.w	#2,d0
+	and.w	#$ff,d0
+	add.w	d0,d0
+	move.w	(a0,d0.w),d0
+	muls	#60,d0
+	asr.l	#8,d0
+	add.w	#110,d0
+	move.w	d0,b4_by
+	subq.w	#1,b4_bfire
+	bgt	.hit
+	move.w	#70,b4_bfire
+	tst.w	b4_esh
+	bne	.hit
+	move.w	#90,b4_esh		; a shot towards the ship (90 frames)
+	move.w	b4_bx,d0
+	add.w	#22,d0
+	lsl.w	#4,d0
+	move.w	d0,b4_ex
+	move.w	b4_by,d0
+	add.w	#12,d0
+	lsl.w	#4,d0
+	move.w	d0,b4_ey
+	move.w	b4_x,d0
+	asr.w	#6,d0
+	sub.w	b4_bx,d0
+	sub.w	#16,d0
+	asr.w	#2,d0
+	move.w	d0,b4_evx
+	move.w	b4_y,d0
+	asr.w	#6,d0
+	sub.w	b4_by,d0
+	asr.w	#2,d0
+	move.w	d0,b4_evy
+	moveq	#SFX_SHOOT,d0
+	bsr	sfx
+.hit	; the bullets hit the saucer?
+	lea	b4_bul,a2
+	moveq	#B4_NBUL-1,d7
+.b	tst.w	(a2)
+	beq	.bn
+	move.w	2(a2),d0
+	asr.w	#6,d0
+	sub.w	b4_bx,d0
+	cmp.w	#48,d0
+	bhs	.bn
+	move.w	4(a2),d0
+	asr.w	#6,d0
+	sub.w	b4_by,d0
+	cmp.w	#24,d0
+	bhs	.bn
+	clr.w	(a2)
+	move.w	#4,b4_bflash
+	subq.w	#1,b4_bhp
+	move.l	#200,d0
+	bsr	add_score
+	moveq	#SFX_HIT,d0
+	bsr	sfx
+	tst.w	b4_bhp
+	bne	.bn
+	move.l	#3000,d0
+	bsr	add_score
+	moveq	#SFX_BOOM,d0
+	bsr	sfx
+	bra	.esh
+.bn	addq.l	#8,a2
+	dbf	d7,.b
+	; touching the ship?
+	tst.w	b4_dead
+	bne	.dr
+	tst.w	b4_inv
+	bne	.dr
+	move.w	b4_x,d0
+	asr.w	#6,d0
+	addq.w	#8,d0
+	sub.w	b4_bx,d0
+	cmp.w	#48,d0
+	bhs	.dr
+	move.w	b4_y,d0
+	asr.w	#6,d0
+	addq.w	#8,d0
+	sub.w	b4_by,d0
+	cmp.w	#24,d0
+	bhs	.dr
+	bsr	b4_die
+.dr	tst.w	b4_bflash
+	beq	.dd
+	subq.w	#1,b4_bflash
+	btst	#0,b4_bflash+1
+	bne	.esh
+.dd	lea	bobs+B_BOSS,a0
+	move.w	b4_bx,d0
+	move.w	b4_by,d1
+	bsr	bob
+.esh	tst.w	b4_esh			; the saucer's shot
+	beq	.x
+	subq.w	#1,b4_esh
+	move.w	b4_evx,d0
+	add.w	d0,b4_ex
+	move.w	b4_evy,d0
+	add.w	d0,b4_ey
+	move.w	b4_ex,d0
+	asr.w	#4,d0
+	move.w	b4_ey,d1
+	asr.w	#4,d1
+	cmp.w	#B4_TOP+2,d1
+	blt	.eo
+	cmp.w	#248,d1
+	bgt	.eo
+	cmp.w	#312,d0
+	bhi	.eo
+	tst.w	b4_dead
+	bne	.edr
+	tst.w	b4_inv
+	bne	.edr
+	move.w	b4_x,d2
+	asr.w	#6,d2
+	addq.w	#3,d2
+	sub.w	d2,d0
+	cmp.w	#10,d0
+	bhs	.edr0
+	move.w	b4_y,d2
+	asr.w	#6,d2
+	addq.w	#3,d2
+	sub.w	d2,d1
+	cmp.w	#10,d1
+	bhs	.edr0
+	clr.w	b4_esh
+	bra	b4_die
+.edr0	move.w	b4_ex,d0
+	asr.w	#4,d0
+	move.w	b4_ey,d1
+	asr.w	#4,d1
+.edr	lea	bobs+B_ESHOT,a0
+	bra	bob
+.eo	clr.w	b4_esh
+.x	rts
+
+b4_die:					; the ship explodes
+	move.w	#110,b4_dead
+	subq.w	#1,b4_lives
+	move.w	b4_lives,d0
+	bsr	hud_lives
+	moveq	#SFX_LOSE,d0
+	bra	sfx
+
 	section	data,data
 b4_shipgfx:
 _d	set	0
@@ -525,8 +718,9 @@ b4_rockgfx:	dc.l	bobs+B_ROCK_B0,bobs+B_ROCK_B1,bobs+B_ROCK_M0,bobs+B_ROCK_M1,bob
 b4_sizes:	dc.w	32,16,16	; BOB widths for the wrap
 b4_hit:		dc.w	30,15,8		; size to hit
 b4_points:	dc.w	20,50,100
-b4_start:	dc.w	16*64,272*64,16*64,272*64	; x of the four first rocks
-		dc.w	24*64,24*64,200*64,200*64	; y
+b4_start:	dc.w	16*64,272*64,16*64,272*64,144*64	; x of the first rocks
+		dc.w	24*64,24*64,200*64,200*64,24*64		; y
+b4_lvrocks:	dc.w	3,4,5,2
 ; sin/cos * 64 for 16 directions (0 = up, clockwise)
 b4_sin:		dc.w	0,24,45,59,64,59,45,24,0,-24,-45,-59,-64,-59,-45,-24
 b4_cos:		dc.w	64,59,45,24,0,-24,-45,-59,-64,-59,-45,-24,0,24,45,59
@@ -535,6 +729,17 @@ b4_cos:		dc.w	64,59,45,24,0,-24,-45,-59,-64,-59,-45,-24,0,24,45,59
 b4_rocks	ds.b	16*B4_NROCK
 b4_bul		ds.w	4*B4_NBUL
 b4_bvy		ds.w	4*B4_NBUL
+b4_bhp		ds.w	1
+b4_bt		ds.w	1
+b4_bx		ds.w	1
+b4_by		ds.w	1
+b4_bfire	ds.w	1
+b4_bflash	ds.w	1
+b4_esh		ds.w	1
+b4_ex		ds.w	1
+b4_ey		ds.w	1
+b4_evx		ds.w	1
+b4_evy		ds.w	1
 b4_x		ds.w	1
 b4_y		ds.w	1
 b4_vx		ds.w	1

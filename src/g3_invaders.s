@@ -9,6 +9,8 @@ B3_N		equ	B3_COLS*B3_ROWS
 B3_SHIPY	equ	220
 B3_LAND		equ	214		; an invader this low has landed
 B3_NBOMB	equ	3
+B3_GEMY		equ	20
+B3_BOSSY	equ	18
 ; invader: x.w, y.w, alive.b, frame.b, type.w  (8 bytes)
 IV_X		equ	0
 IV_Y		equ	2
@@ -25,7 +27,21 @@ g3_invaders:
 	move.w	b3_lives,d0
 	bsr	hud_lives
 	; the formation
-	lea	b3_inv,a0
+	lea	b3_lvrows,a0
+	move.w	cur_level,d0
+	add.w	d0,d0
+	move.w	(a0,d0.w),b3_firstrow
+	clr.w	b3_alive
+	clr.w	b3_bhp
+	clr.w	b3_gem
+	move.w	#400,b3_gemt
+	cmp.w	#3,cur_level
+	bne	.nboss
+	move.w	#15,b3_bhp		; the boss: the mothership
+	move.w	#40,b3_bossx
+	move.w	#1,b3_bossd
+	move.w	#60,b3_bfire
+.nboss	lea	b3_inv,a0
 	moveq	#0,d1			; row
 .r	moveq	#0,d0			; column
 .c	move.w	d0,d2
@@ -46,9 +62,15 @@ g3_invaders:
 	bne	.t
 	moveq	#0,d2
 .t	move.w	d2,IV_T(a0)
-	movem.l	d0-d1/a0,-(sp)
+	cmp.w	b3_firstrow,d1		; V0.5: fewer rows in the early levels
+	bhs	.on
+	clr.b	IV_ON(a0)
+	bra	.off
+.on	movem.l	d0-d1/a0,-(sp)
 	bsr	b3_draw_inv
 	movem.l	(sp)+,d0-d1/a0
+	addq.w	#1,b3_alive
+.off
 	addq.l	#8,a0
 	addq.w	#1,d0
 	cmp.w	#B3_COLS,d0
@@ -56,7 +78,6 @@ g3_invaders:
 	addq.w	#1,d1
 	cmp.w	#B3_ROWS,d1
 	blo	.r
-	move.w	#B3_N,b3_alive
 	clr.w	b3_next
 	move.w	#4,b3_dx
 	clr.w	b3_down
@@ -122,6 +143,7 @@ g3_invaders:
 	bsr	sfx
 .shots	bsr	b3_shot_move
 	bsr	b3_bombs_move
+	bsr	b3_extras
 	; draw
 	tst.w	b3_dead
 	bne	.dd
@@ -154,7 +176,10 @@ g3_invaders:
 	dbf	d7,.bd
 	bsr	frame_end
 	tst.w	b3_alive
+	bne	.nw
+	tst.w	b3_bhp			; (the mothership must go too)
 	beq	.won
+.nw
 	bsr	common_keys
 	tst.w	d0
 	beq	.loop
@@ -171,6 +196,109 @@ g3_invaders:
 	rts
 .esc	moveq	#-1,d0
 	rts
+
+; b3_extras: the bonus gem (levels 2-3, shoot it: a life) and the mothership
+b3_extras:
+	tst.w	b3_bhp
+	bne	.boss
+	cmp.w	#1,cur_level
+	blo	.x
+	tst.w	b3_gem
+	bne	.gm
+	subq.w	#1,b3_gemt
+	bgt	.x
+	move.w	#900,b3_gemt
+	move.w	#1,b3_gem
+	move.w	#-16,b3_gemx
+.gm	addq.w	#2,b3_gemx
+	cmp.w	#320,b3_gemx
+	blt	.gs
+	clr.w	b3_gem
+	bra	.x
+.gs	tst.w	b3_shot			; shot?
+	beq	.gd
+	move.w	b3_sx,d0
+	sub.w	b3_gemx,d0
+	cmp.w	#16,d0
+	bhs	.gd
+	move.w	b3_sy,d0
+	sub.w	#B3_GEMY,d0
+	cmp.w	#14,d0
+	bhs	.gd
+	clr.w	b3_shot
+	clr.w	b3_gem
+	move.l	#300,d0
+	bsr	add_score
+	moveq	#SFX_LIFE,d0
+	bsr	sfx
+	cmp.w	#5,b3_lives
+	bhs	.x
+	addq.w	#1,b3_lives
+	move.w	b3_lives,d0
+	bra	hud_lives
+.gd	tst.w	b3_gemx
+	bmi	.x
+	lea	bobs+B_GEM,a0
+	move.w	b3_gemx,d0
+	move.w	#B3_GEMY,d1
+	bra	bob
+.boss	move.w	b3_bossd,d0		; the mothership: left-right above the formation
+	add.w	d0,b3_bossx
+	cmp.w	#4,b3_bossx
+	bgt	.b1
+	neg.w	b3_bossd
+.b1	cmp.w	#268,b3_bossx
+	blt	.b2
+	neg.w	b3_bossd
+.b2	subq.w	#1,b3_bfire		; a bomb from its middle
+	bgt	.bh
+	move.w	#45,b3_bfire
+	lea	b3_bombs,a2
+	moveq	#B3_NBOMB-1,d7
+.bf	tst.w	(a2)
+	beq	.bg
+	addq.l	#8,a2
+	dbf	d7,.bf
+	bra	.bh
+.bg	move.w	#1,(a2)
+	move.w	b3_bossx,d0
+	add.w	#22,d0
+	move.w	d0,2(a2)
+	move.w	#B3_BOSSY+24,4(a2)
+.bh	tst.w	b3_shot			; hit by the shot?
+	beq	.bd
+	move.w	b3_sx,d0
+	sub.w	b3_bossx,d0
+	cmp.w	#48,d0
+	bhs	.bd
+	move.w	b3_sy,d0
+	sub.w	#B3_BOSSY,d0
+	cmp.w	#24,d0
+	bhs	.bd
+	clr.w	b3_shot
+	move.w	#4,b3_bflash
+	subq.w	#1,b3_bhp
+	move.l	#100,d0
+	bsr	add_score
+	moveq	#SFX_HIT,d0
+	bsr	sfx
+	tst.w	b3_bhp
+	bne	.bd
+	move.l	#3000,d0
+	bsr	add_score
+	moveq	#SFX_BOOM,d0
+	bsr	sfx
+	bra	.x
+.bd	tst.w	b3_bflash
+	beq	.bdr
+	subq.w	#1,b3_bflash
+	btst	#0,b3_bflash+1
+	bne	.x
+.bdr	lea	bobs+B_BOSS,a0
+	move.w	b3_bossx,d0
+	move.w	#B3_BOSSY,d1
+	bra	bob
+.x	rts
 
 ; b3_draw_inv: a0 = invader -> drawn into the background and the screens
 b3_draw_inv:
@@ -428,6 +556,9 @@ b3_bombs_move:
 	move.w	b3_alive,d1
 	lsr.w	#1,d1
 	add.w	#20,d1
+	move.w	cur_level,d0
+	lsl.w	#2,d0
+	sub.w	d0,d1
 	move.w	d1,b3_bombt
 	lea	b3_bombs,a2
 	moveq	#B3_NBOMB-1,d7
@@ -510,9 +641,19 @@ b3_bombs_move:
 	rts
 
 	section	data,data
+b3_lvrows	dc.w	2,1,0,3			; first row per level (the boss: the bottom 2)
 b3_invgfx:	dc.l	bobs+B_INV_C1,bobs+B_INV_C2,bobs+B_INV_B1,bobs+B_INV_B2,bobs+B_INV_A1,bobs+B_INV_A2
 
 	section	vars,bss
+b3_firstrow	ds.w	1
+b3_bhp		ds.w	1
+b3_bossx	ds.w	1
+b3_bossd	ds.w	1
+b3_bfire	ds.w	1
+b3_bflash	ds.w	1
+b3_gem		ds.w	1
+b3_gemx		ds.w	1
+b3_gemt		ds.w	1
 b3_inv		ds.b	8*B3_N
 b3_bombs	ds.w	4*B3_NBOMB
 b3_alive	ds.w	1

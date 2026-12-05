@@ -33,6 +33,19 @@ g5_maze:
 .cp	move.b	(a0)+,(a1)+
 	dbf	d0,.cp
 	move.w	#MZ_PELLETS,g5_left
+	; V0.5: power time and blob speed per level; the boss: King Blob (the red
+	; one with a crown) must be eaten 3 times; twist: a freeze gem appears
+	lea	g5_ptimes,a0
+	move.w	cur_level,d0
+	add.w	d0,d0
+	move.w	(a0,d0.w),g5_ptime
+	clr.w	g5_king
+	cmp.w	#3,cur_level
+	bne	.nk
+	move.w	#3,g5_king
+.nk	clr.w	g5_freeze
+	clr.w	g5_gem
+	clr.w	g5_gemdone
 	move.w	#3,g5_lives
 	move.w	g5_lives,d0
 	bsr	hud_lives
@@ -55,7 +68,12 @@ g5_maze:
 .ns	clr.w	BL_SC(a0)
 	lea	16(a0),a0
 	dbf	d0,.ns
-.np	bsr	g5_blobs_move
+.np	tst.w	g5_freeze		; the freeze gem: the blobs stand still
+	beq	.mv
+	subq.w	#1,g5_freeze
+	bra	.nmv
+.mv	bsr	g5_blobs_move
+.nmv	bsr	g5_gem_go
 	bsr	g5_collide
 	bra	.draw
 .dying	subq.w	#1,g5_dead
@@ -67,6 +85,11 @@ g5_maze:
 	bsr	frame_end
 	tst.w	g5_left
 	beq	.won
+	cmp.w	#3,cur_level		; the boss: King Blob eaten 3 times
+	bne	.nkw
+	tst.w	g5_king
+	beq	.won
+.nkw
 	bsr	common_keys
 	tst.w	d0
 	beq	.loop
@@ -81,6 +104,35 @@ g5_maze:
 	rts
 .esc	moveq	#-1,d0
 	rts
+
+; the freeze gem: after 60 pellets at the start place for 10 seconds
+g5_gem_go:
+	tst.w	g5_gem
+	bne	.on
+	tst.w	g5_gemdone
+	bne	.x
+	move.w	#MZ_PELLETS-60,d0
+	cmp.w	g5_left,d0
+	blo	.x
+	move.w	#1,g5_gemdone
+	move.w	#500,g5_gem
+	rts
+.on	subq.w	#1,g5_gem
+	move.w	g5_px,d0
+	sub.w	#MZ_PX*16-8,d0
+	cmp.w	#17,d0
+	bhs	.x
+	move.w	g5_py,d0
+	sub.w	#MZ_PY*16-8,d0
+	cmp.w	#17,d0
+	bhs	.x
+	clr.w	g5_gem
+	move.w	#200,g5_freeze
+	move.l	#500,d0
+	bsr	add_score
+	moveq	#SFX_GEM,d0
+	bsr	sfx
+.x	rts
 
 g5_reset:
 	move.w	#MZ_PX*16,g5_px
@@ -243,7 +295,7 @@ g5_eat:
 	bsr	add_score
 	moveq	#SFX_POWER,d0
 	bsr	sfx
-	move.w	#B5_POWER,g5_power
+	move.w	g5_ptime,g5_power
 	move.w	#200,g5_chain
 	lea	g5_blobs,a0		; everybody out there is scared and turns round
 	moveq	#3,d0
@@ -276,9 +328,23 @@ g5_blobs_move:
 	bra	.steps
 .ne	tst.w	BL_SC(a2)
 	bne	.steps			; scared: 1 per frame
-	addq.w	#1,BL_ACC(a2)		; normal: 1, 2, 1, 2 ...
-	btst	#0,BL_ACC(a2)
-	bne	.steps
+	moveq	#2,d6			; King Blob: always 2
+	cmp.w	#3,cur_level
+	bne	.nkg
+	tst.w	BL_KIND(a2)
+	beq	.steps
+.nkg	moveq	#1,d6
+	addq.w	#1,BL_ACC(a2)		; normal: 1 or 2 steps, more 2s in later levels
+	move.w	BL_ACC(a2),d0
+	and.l	#$ffff,d0
+	divu	#3,d0
+	swap	d0			; 0..2
+	move.w	cur_level,d1
+	cmp.w	#2,d1
+	bls	.lv
+	moveq	#2,d1
+.lv	cmp.w	d1,d0
+	bhi	.steps
 	moveq	#2,d6
 .steps	subq.w	#1,d6
 .st	bsr	g5_blob_step
@@ -479,6 +545,14 @@ g5_collide:
 	; eaten!
 	move.w	#ST_EYES,BL_ST(a2)
 	clr.w	BL_SC(a2)
+	tst.w	g5_king
+	beq	.nkg
+	tst.w	BL_KIND(a2)
+	bne	.nkg
+	subq.w	#1,g5_king
+	move.l	#1000,d0
+	bsr	add_score
+.nkg
 	moveq	#0,d0
 	move.w	g5_chain,d0
 	bsr	add_score
@@ -537,8 +611,26 @@ g5_draw:
 	and.w	#1,d2
 	add.w	d2,d1
 .dd	bsr	bob
-	lea	16(a2),a2
+	tst.w	g5_king			; the crown of King Blob
+	beq	.ncr
+	tst.w	BL_KIND(a2)
+	bne	.ncr
+	cmp.w	#ST_EYES,BL_ST(a2)
+	beq	.ncr
+	cmp.w	#ST_ENTER,BL_ST(a2)
+	beq	.ncr
+	subq.w	#5,d1
+	lea	bobs+B_CROWN,a0
+	bsr	bob
+.ncr	lea	16(a2),a2
 	dbf	d7,.b
+	tst.w	g5_gem			; the freeze gem
+	beq	.ngm
+	lea	bobs+B_GEM,a0
+	move.w	#MZ_PX*16+MZ_X,d0
+	move.w	#MZ_PY*16+MZ_Y,d1
+	bsr	bob
+.ngm
 	; Stronkie
 	tst.w	g5_dead
 	beq	.alive
@@ -560,6 +652,7 @@ g5_draw:
 	bra	bob
 
 	section	data,data
+g5_ptimes	dc.w	600,500,400,400
 g5_dx		dc.w	1,-1,0,0
 g5_dy		dc.w	0,0,-1,1
 ; start: x, y, state, timer for red, pink, green, orange (kind = order)
@@ -581,6 +674,11 @@ g5_want		ds.w	1
 g5_face		ds.w	1
 g5_anim		ds.w	1
 g5_left		ds.w	1
+g5_ptime	ds.w	1
+g5_king		ds.w	1
+g5_freeze	ds.w	1
+g5_gem		ds.w	1
+g5_gemdone	ds.w	1
 g5_lives	ds.w	1
 g5_power	ds.w	1
 g5_chain	ds.w	1

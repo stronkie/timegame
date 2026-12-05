@@ -31,9 +31,11 @@ game_main:
 	bsr	set_fade
 	move.l	#$12345678,seed
 	ifd	TESTERA
+	ifd	TESTSAVE
 	ifeq	TESTSAVE-1
 	move.b	#3,sv_medals		; (test: a save at the start)
 	bsr	save_save
+	endc
 	endc
 	move.w	#TESTERA-1,progress	; (test builds: the hub, dev mode on)
 	st	dev_on
@@ -322,7 +324,7 @@ title_screen:
 	bsr	bars_off
 	lea	pic_title,a0
 	bsr	show_bg
-	lea	title_pal,a0
+	lea	menu_pal,a0
 	bsr	set_pal
 	moveq	#8,d0
 	move.w	#232,d1
@@ -349,6 +351,8 @@ title_screen:
 	bsr	read_input
 	bsr	check_keys
 	addq.l	#1,title_t
+	moveq	#MENU_CYCLE,d0		; (the old drawn title: portal colours cycle)
+	beq	.nc
 	move.l	title_t,d0
 	and.w	#3,d0
 	bne	.nc
@@ -443,6 +447,12 @@ story:
 ;  the hub: THE TIME ARCADE
 ;------------------------------------------------------------------------------
 HUB_Y		equ	HUB_FLOOR-32
+HUB_STATS_Y	equ	51		; the bars on Mark's arcade hall picture
+BOARD_X		equ	96
+BOARD_Y		equ	64
+BOARD_W		equ	128
+BOARD_H		equ	27
+BOARD_C		equ	10		; amber LEDs
 
 hub:
 	bsr	fade_out
@@ -482,7 +492,7 @@ hub:
 	blo	.nb
 	clr.w	board_t
 	addq.w	#1,board_pg
-	cmp.w	#3,board_pg
+	cmp.w	#4,board_pg
 	blo	.nbp
 	clr.w	board_pg
 .nbp	bsr	hub_board
@@ -747,40 +757,23 @@ hub_portals:				; the screens of the 9 cabinets
 ; hub_board: the page of the high score board (y 56-87, on the wall)
 hub_board:
 	movem.l	d0-d7/a0-a2,-(sp)
-	moveq	#0,d0
-	moveq	#56,d1
-	move.w	#320,d2
-	moveq	#32,d3
+	moveq	#BOARD_X,d0
+	moveq	#BOARD_Y,d1
+	move.w	#BOARD_W,d2
+	moveq	#BOARD_H,d3
 	bsr	restore_rect
 	move.w	board_pg,d0
 	beq	.p0
 	cmp.w	#1,d0
 	beq	.p1
-	; page 2: the medals and the marathon
-	lea	linebuf,a1
-	lea	str_medals,a0
-	bsr	strcpy
-	moveq	#3,d0
-	bsr	count_medals
-	bsr	digit_d0
-	lea	str_msil,a0
-	bsr	strcpy
-	moveq	#2,d0
-	bsr	count_medals
-	bsr	digit_d0
-	lea	str_mbro,a0
-	bsr	strcpy
-	moveq	#1,d0
-	bsr	count_medals
-	bsr	digit_d0
-	clr.b	(a1)
-	lea	linebuf,a0
-	moveq	#60,d1
-	moveq	#11,d2
+	cmp.w	#2,d0
+	beq	.p2
+	; page 3: the marathon
+	lea	str_marabest,a0
+	moveq	#BOARD_Y+6,d1
+	moveq	#9,d2
 	bsr	cprint_sh
 	lea	linebuf,a1
-	lea	str_marabest,a0
-	bsr	strcpy
 	lea	str_none,a0
 	move.l	sv_mara,d0
 	beq	.nmb
@@ -788,20 +781,40 @@ hub_board:
 .nmb	bsr	strcpy
 	clr.b	(a1)
 	lea	linebuf,a0
-	moveq	#72,d1
-	moveq	#7,d2
+	moveq	#BOARD_Y+16,d1
+	moveq	#BOARD_C,d2
 	bsr	cprint_sh
 	bra	.x
+.p2	moveq	#3,d5			; page 2: the medals, one line each
+	lea	str_medals,a2
+	moveq	#BOARD_Y+2,d1
+.m	lea	linebuf,a1
+	move.l	a2,a0
+	bsr	strcpy
+	move.w	d5,d0
+	bsr	count_medals
+	bsr	digit_d0
+	clr.b	(a1)
+	lea	linebuf,a0
+	moveq	#BOARD_C,d2
+	move.l	a2,-(sp)
+	bsr	cprint_sh
+	move.l	(sp)+,a2
+	add.w	#9,d1
+	add.w	#13,a2
+	subq.w	#1,d5
+	bne	.m
+	bra	.x
 .p0	lea	str_hiscores,a0		; page 0: high scores 1-2, page 1: 3-5
-	moveq	#58,d1
+	moveq	#BOARD_Y+2,d1
 	moveq	#9,d2
 	bsr	cprint_sh
 	moveq	#0,d5
-	moveq	#70,d1
+	moveq	#BOARD_Y+11,d1
 	moveq	#2,d6
 	bra	.lines
 .p1	moveq	#2,d5
-	moveq	#58,d1
+	moveq	#BOARD_Y+2,d1
 	moveq	#3,d6
 .lines	; d5 = first entry, d6 = entries, one per line
 .l	lea	linebuf,a1
@@ -827,9 +840,9 @@ hub_board:
 	bsr	strcpy
 	clr.b	(a1)
 	lea	linebuf,a0
-	moveq	#1,d2
+	moveq	#BOARD_C,d2
 	bsr	cprint_sh
-	add.w	#10,d1
+	add.w	#9,d1
 	addq.w	#1,d5
 	subq.w	#1,d6
 	bne	.l
@@ -1000,7 +1013,7 @@ special_menu:
 hub_stats:				; "CRYSTALS 0/9  SCORE 000000  TIME 00:00"
 	movem.l	d0-d4/a0-a1,-(sp)
 	moveq	#0,d0
-	moveq	#44,d1
+	moveq	#HUB_STATS_Y,d1
 	move.w	#320,d2
 	moveq	#8,d3
 	moveq	#2,d4
@@ -1026,7 +1039,7 @@ hub_stats:				; "CRYSTALS 0/9  SCORE 000000  TIME 00:00"
 	bsr	strcpy
 	clr.b	(a1)
 	lea	linebuf,a0
-	moveq	#44,d1
+	moveq	#HUB_STATS_Y,d1
 	moveq	#7,d2
 	bsr	cprint_sh
 	movem.l	(sp)+,d0-d4/a0-a1
@@ -1046,9 +1059,13 @@ run_era:
 	bsr	era_picture
 	tst.w	d0
 	bmi	.out
+	clr.w	cur_level		; V0.5: 3 levels and a boss in every era
+	ifd	TESTLVL
+	move.w	#TESTLVL,cur_level	; (test builds: start at that level)
+	endc
+	move.l	play_time,attempt_t	; (the medal time: the whole era, tries too)
 .retry	clr.b	joy_new
 	st	timer_on
-	move.l	play_time,attempt_t
 	move.w	cur_era,d0
 	add.w	d0,d0
 	add.w	d0,d0
@@ -1061,8 +1078,14 @@ run_era:
 	move.w	(sp)+,d0
 	tst.w	d0
 	bmi	.out
-	bne	.won
-	tst.w	marathon
+	beq	.lose
+	cmp.w	#9,cur_era		; the secret era: one long stage
+	beq	.won
+	addq.w	#1,cur_level
+	cmp.w	#4,cur_level
+	blo	.retry			; the next level (or the boss)
+	bra	.won
+.lose	tst.w	marathon
 	beq	.ta
 	subq.w	#1,mara_lives
 	beq	.out
@@ -1587,6 +1610,7 @@ game_setup:
 	move.l	a1,-(sp)
 	bsr	era_bg
 	bsr	hud_score
+	bsr	level_hud
 	tst.b	dev_on
 	beq	.nd
 	moveq	#56,d0
@@ -1597,7 +1621,50 @@ game_setup:
 .nd	move.l	(sp)+,a0
 	bsr	play_song
 	bsr	fade_in
+	bsr	level_banner
 	clr.b	joy_new
+	rts
+
+; level_banner: LEVEL 1-3 or BOSS! in the middle for a second (not the secret era)
+level_banner:
+	movem.l	d0-d2/a0,-(sp)
+	cmp.w	#9,cur_era
+	beq	.x
+	move.w	cur_level,d0
+	lsl.w	#2,d0
+	lea	level_strs,a0
+	move.l	(a0,d0.w),a0
+	moveq	#11,d2
+	cmp.w	#3,cur_level
+	bne	.p
+	moveq	#14,d2
+.p	bsr	mid_message
+	moveq	#60,d0
+	bsr	wait_frames
+	move.w	#118,d0
+	moveq	#10,d1
+	bsr	restore_band
+	clr.b	joy_new
+.x	movem.l	(sp)+,d0-d2/a0
+	rts
+
+; level_hud: L1 L2 L3 BOSS in the HUD bar (x 216)
+level_hud:
+	movem.l	d0-d4/a0,-(sp)
+	cmp.w	#9,cur_era
+	beq	.x
+	move.w	cur_level,d0
+	lsl.w	#2,d0
+	lea	level_tags,a0
+	move.l	(a0,d0.w),a0
+	move.w	#240,d0
+	moveq	#4,d1
+	moveq	#7,d2
+	cmp.w	#3,cur_level
+	bne	.p
+	moveq	#14,d2
+.p	bsr	print
+.x	movem.l	(sp)+,d0-d4/a0
 	rts
 
 ; load_save: the saved data (or the defaults)
@@ -1889,7 +1956,7 @@ str_hubhint	dc.b	'WALK TO A PORTAL AND PUSH UP',0
 str_hubdev	dc.b	'DEV: 1-9 = CABINET, N = WIN',0
 str_lock	dc.b	'>',0
 str_heart	dc.b	'<',0
-str_crystals	dc.b	'CRYSTALS ',0
+str_crystals	dc.b	'| ',0
 str_score2	dc.b	'  SCORE ',0
 str_time2	dc.b	'  TIME ',0
 str_score3	dc.b	'SCORE ',0
@@ -1906,6 +1973,17 @@ str_saved	dc.b	'YOU SAVED TIME!',0
 str_c99		dc.b	'CRYSTALS: 9/9',0
 str_universe	dc.b	'THE STRONKIE UNIVERSE IS SAVED!',0
 save_name	dc.b	'TimeArcade.sav',0
+str_lv1		dc.b	'LEVEL 1',0
+str_lv2		dc.b	'LEVEL 2',0
+str_lv3		dc.b	'LEVEL 3',0
+str_lvb		dc.b	'BOSS!',0
+str_t1		dc.b	'L1',0
+str_t2		dc.b	'L2',0
+str_t3		dc.b	'L3',0
+str_tb		dc.b	'B!',0
+	even
+level_strs	dc.l	str_lv1,str_lv2,str_lv3,str_lvb
+level_tags	dc.l	str_t1,str_t2,str_t3,str_tb
 str_medal	dc.b	'MEDAL: ',0
 str_gold	dc.b	'GOLD',0
 str_silver	dc.b	'SILVER',0
@@ -1913,10 +1991,10 @@ str_bronze	dc.b	'BRONZE',0
 str_yourtime	dc.b	'TIME ',0
 str_goldin	dc.b	'GOLD UNDER ',0
 str_hiscores	dc.b	'HIGH SCORES',0
-str_medals	dc.b	'MEDALS  GOLD ',0
-str_msil	dc.b	'  SILVER ',0
-str_mbro	dc.b	'  BRONZE ',0
-str_marabest	dc.b	'MARATHON BEST  ',0
+str_medals	dc.b	'GOLD MEDALS ',0	; 13 bytes each
+		dc.b	'SILV MEDALS ',0
+		dc.b	'BRNZ MEDALS ',0
+str_marabest	dc.b	'MARATHON BEST',0
 str_none	dc.b	'--:--',0
 str_pushdown	dc.b	'PUSH DOWN: SPECIAL MENU',0
 str_special	dc.b	'SPECIAL MENU',0
@@ -1948,8 +2026,8 @@ ht8	dc.b	'1984: CLEAR 10 LINES TO WIN',0
 ht9	dc.b	'BE FAST FOR GOLD MEDALS!',0
 	even
 ; medals: gold / silver under these times (frames)
-med_gold	dc.l	60*50,100*50,90*50,90*50,100*50,50*50,140*50,100*50,100*50,120*50
-med_silver	dc.l	100*50,160*50,140*50,150*50,160*50,90*50,220*50,160*50,160*50,200*50
+med_gold	dc.l	210*50,330*50,300*50,300*50,330*50,180*50,420*50,330*50,330*50,120*50
+med_silver	dc.l	330*50,500*50,460*50,460*50,500*50,300*50,640*50,500*50,500*50,200*50
 medal_bobs	dc.l	0,bobs+B_MEDAL_B,bobs+B_MEDAL_S,bobs+B_MEDAL_G
 medal_strs	dc.l	0,str_bronze,str_silver,str_gold
 default_hi	dc.l	20000
@@ -2115,6 +2193,7 @@ last_medal	ds.w	1
 board_t		ds.w	1
 board_pg	ds.w	1
 hint_t		ds.w	1
+cur_level	ds.w	1
 marathon	ds.w	1		; 1 = marathon running
 mara_lives	ds.w	1
 name_buf	ds.b	4

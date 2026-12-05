@@ -17,7 +17,21 @@ B7_NSCR		equ	10
 
 	section	code,code
 g7_jungle:
-	clr.w	g7_scr
+	; V0.5: level 1 = areas 1-3, level 2 = 4-6, level 3 = 7-9 (find their 3
+	; gems, then run on), the boss: the temple guardian (3 gems, fireballs)
+	move.w	cur_level,d0
+	mulu	#3,d0
+	move.w	d0,g7_scr
+	move.w	d0,g7_first
+	addq.w	#2,d0
+	move.w	d0,g7_last
+	cmp.w	#3,cur_level
+	bne	.nb
+	move.w	#9,g7_first
+	move.w	#9,g7_last
+.nb	clr.w	g7_bgem
+	clr.w	g7_fire
+	move.w	#80,g7_firet
 	clr.w	g7_gems
 	clr.w	g7_ngems
 	clr.w	g7_said
@@ -51,6 +65,7 @@ g7_jungle:
 	bra	.gem
 .hit	bsr	g7_hazards
 .gem	bsr	g7_gem
+	bsr	g7_boss
 .draw	bsr	g7_draw
 	bsr	frame_end
 	bsr	common_keys
@@ -76,6 +91,7 @@ g7_load:
 	move.w	g7_lives,d0
 	bsr	hud_lives
 	bsr	g7_hud_gems
+	bsr	level_hud
 	tst.b	dev_on
 	beq	.nd
 	moveq	#56,d0
@@ -114,8 +130,7 @@ g7_hud_gems:
 	addq.l	#1,a0
 .c	bsr	strcpy
 	move.b	#'/',(a1)+
-	move.b	#'1',(a1)+
-	move.b	#'0',(a1)+
+	move.b	#'3',(a1)+
 	clr.b	(a1)
 	lea	linebuf,a0
 	moveq	#8,d0
@@ -198,9 +213,24 @@ g7_player:
 .edge	; to the next / previous area
 	cmp.w	#304,g7_x
 	ble	.e1
-	cmp.w	#B7_NSCR-1,g7_scr
+	move.w	g7_scr,d0
+	cmp.w	g7_last,d0
 	bne	.next
 	move.w	#304,g7_x
+	cmp.w	#3,cur_level		; the end of the level: with its 3 gems
+	beq	.e1
+	cmp.w	#3,g7_ngems
+	blo	.need3
+	moveq	#1,d0
+	rts
+.need3	tst.w	g7_said
+	bne	.e1
+	move.w	#1,g7_said
+	lea	str_need3,a0
+	moveq	#9,d2
+	bsr	mid_message
+	moveq	#SFX_LOSE,d0
+	bsr	sfx
 	bra	.e1
 .next	addq.w	#1,g7_scr
 	move.w	#2,g7_x
@@ -209,7 +239,8 @@ g7_player:
 	bra	.e2
 .e1	tst.w	g7_x
 	bpl	.e2
-	tst.w	g7_scr
+	move.w	g7_scr,d0
+	cmp.w	g7_first,d0
 	bne	.prev
 	clr.w	g7_x
 	bra	.e2
@@ -275,8 +306,8 @@ g7_player:
 	blt	.x
 	cmp.w	#276,d0
 	bgt	.x
-	cmp.w	#10,g7_ngems
-	beq	.in
+	cmp.w	#3,g7_bgem		; the boss: 3 guardian gems open the temple
+	bhs	.in
 	tst.w	g7_said
 	bne	.x
 	move.w	#1,g7_said
@@ -289,6 +320,59 @@ g7_player:
 	rts
 .in	moveq	#1,d0
 	rts
+
+; the boss: the guardian's fireballs roll from the temple door to the left
+g7_boss:
+	cmp.w	#3,cur_level
+	bne	.x
+	tst.w	g7_fire
+	bne	.mv
+	subq.w	#1,g7_firet
+	bgt	.x
+	move.w	#70,g7_firet
+	move.w	#1,g7_fire
+	move.w	#246,g7_firex
+	moveq	#SFX_SHOOT,d0
+	bsr	sfx
+	rts
+.mv	subq.w	#3,g7_firex
+	bpl	.hit
+	clr.w	g7_fire
+	rts
+.hit	tst.w	g7_dead
+	bne	.x
+	tst.w	g7_inv
+	bne	.x
+	move.w	g7_firex,d0
+	sub.w	g7_x,d0
+	add.w	#4,d0
+	cmp.w	#14,d0
+	bhs	.x
+	move.w	g7_y16,d0
+	asr.w	#4,d0
+	cmp.w	#JG_GROUND-6,d0		; jumped over it?
+	blo	.x
+	clr.w	g7_fire
+	bra	g7_die
+.x	rts
+
+g7_boss_draw:
+	cmp.w	#3,g7_bgem
+	bhs	.nf
+	move.w	g7_bgem,d0
+	lsl.w	#2,d0
+	lea	g7_bgpos,a0
+	move.w	2(a0,d0.w),d1
+	move.w	(a0,d0.w),d0
+	lea	bobs+B_GEM,a0
+	bsr	bob
+.nf	tst.w	g7_fire
+	beq	.x
+	lea	bobs+B_ESHOT,a0
+	move.w	g7_firex,d0
+	move.w	#JG_GROUND-6,d1
+	bra	bob
+.x	rts
 
 g7_die:
 	move.w	#70,g7_dead
@@ -370,13 +454,24 @@ g7_hazards:
 .bx	rts
 
 g7_gem:
-	move.w	g7_scr,d0
+	cmp.w	#3,cur_level
+	bne	.ng
+	cmp.w	#3,g7_bgem		; the boss: the next of 3 gems
+	bhs	.x
+	move.w	g7_bgem,d0
+	lsl.w	#2,d0
+	lea	g7_bgpos,a0
+	move.w	2(a0,d0.w),d1
+	move.w	(a0,d0.w),d0
+	bra	.chk
+.ng	move.w	g7_scr,d0
 	move.w	g7_gems,d1
 	btst	d0,d1
 	bne	.x
 	move.l	g7_data,a0
 	move.w	JS_GEM(a0),d0
 	move.w	JS_GEM+2(a0),d1		; top
+.chk
 	move.w	g7_x,d2
 	sub.w	d0,d2
 	cmp.w	#-12,d2
@@ -390,11 +485,17 @@ g7_gem:
 	blt	.x
 	cmp.w	#28,d2
 	bgt	.x
-	move.w	g7_scr,d0
+	cmp.w	#3,cur_level
+	bne	.ngm
+	addq.w	#1,g7_bgem
+	addq.w	#1,g7_ngems
+	bra	.sc
+.ngm	move.w	g7_scr,d0
 	move.w	g7_gems,d1
 	bset	d0,d1
 	move.w	d1,g7_gems
 	addq.w	#1,g7_ngems
+.sc
 	move.l	#500,d0
 	bsr	add_score
 	moveq	#SFX_GEM,d0
@@ -404,7 +505,11 @@ g7_gem:
 
 g7_draw:
 	move.l	g7_data,a2
-	; the gem (bobbing)
+	cmp.w	#3,cur_level		; the boss screen: its gem and the fireball
+	bne	.nbs
+	bsr	g7_boss_draw
+	bra	.ng
+.nbs	; the gem (bobbing)
 	move.w	g7_scr,d0
 	move.w	g7_gems,d1
 	btst	d0,d1
@@ -477,13 +582,21 @@ g7_draw:
 .x	rts
 
 	section	data,data
+g7_bgpos	dc.w	70,186,150,186,206,186	; the 3 guardian gems (x, top)
 str_gems	dc.b	'GEMS ',0
-str_need	dc.b	'FIND ALL 10 STAR GEMS!',0
+str_need	dc.b	'FIND THE 3 TEMPLE GEMS!',0
+str_need3	dc.b	'FIND THE 3 STAR GEMS FIRST!',0
 	even
 
 	section	vars,bss
 g7_data		ds.l	1
 g7_scr		ds.w	1
+g7_first	ds.w	1
+g7_last		ds.w	1
+g7_bgem		ds.w	1
+g7_fire		ds.w	1
+g7_firex	ds.w	1
+g7_firet	ds.w	1
 g7_gems		ds.w	1
 g7_ngems	ds.w	1
 g7_said		ds.w	1

@@ -56,6 +56,11 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.5 (05-12-2026)
+- 3 levels and a boss in every era: the Mega Robot, the Brick Boss, the mothership, a saucer, King Blob, the Beast, the temple guardians, King Crab and the Block Boss.
+- New main menu and loading picture (Stronkie at the time portal) and a new Time Arcade hall, both from Mark's pictures.
+- Medal times are longer to match the longer eras.
+
 ### V0.4.1 (05-12-2026)
 - Fix: after clearing an era the game froze while saving to the disk, so the next game never started. The keyboard code took the system's timer signals away; now the system gets them back, and the save and every disk load after it work.
 

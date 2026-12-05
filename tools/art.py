@@ -703,3 +703,38 @@ POWER = [
     ".kbwbbbbk.",
     "..kkkkkk..",
 ]
+
+# ---------------------------------------------------------------- V0.5 bosses and extras
+BRICKBOSS = [
+    "..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..",
+    ".kvvvvvvvvvvvvvvvvvvvvvvvvvvvvk.",
+    "kvwvvvvvvvvvvvvvvvvvvvvvvvvvvuuk",
+    "kvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kvuukkkkkuuuuuuuuuuuuuukkkkkuuuk",
+    "kvuuukwwkkuuuuuuuuuuuukkwwkuuuuk",
+    "kvuuuukwwkkuuuuuuuuuukkwwkuuuuuk",
+    "kvuuuukwkkkuuuuuuuuuukkkwkuuuuuk",
+    "kvuuuuukkkuuuuuuuuuuuukkkuuuuuuk",
+    "kvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kvuuuuuuukkkkkkkkkkkkkkuuuuuuuuk",
+    "kvuuuuuukwkwkwkwkwkwkwkkuuuuuuuk",
+    "kvuuuuuukkkkkkkkkkkkkkkkuuuuuuuk",
+    "kvuuuuuukwkwkwkwkwkwkwkkuuuuuuuk",
+    "kvuuuuuuukkkkkkkkkkkkkkuuuuuuuuk",
+    "kvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    "kuu33uuuuuuuuuuuuuuuuuuuuuu33uuk",
+    "kuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuk",
+    ".kuuuuuuuuuuuuuuuuuuuuuuuuuuuuk.",
+    "..kkkkkkkkkkkkkkkkkkkkkkkkkkkk..",
+]
+CROWN = [
+    ".k...k...k......",
+    "kyk.kyk.kyk.....",
+    "kyykyyykyyk.....",
+    "kyyyyyyyyyk.....",
+    "kYrYYbYYrYk.....",
+    ".kkkkkkkkk......",
+]
