@@ -55,6 +55,7 @@ _LVODisownBlitter equ	-462
 _LVOOpen	equ	-30
 _LVOClose	equ	-36
 _LVORead	equ	-42
+_LVOWrite	equ	-48
 _LVODelay	equ	-198
 
 	section	code,code
@@ -273,6 +274,38 @@ load_file:
 	move.l	d6,d2
 	move.l	d7,d3
 	jsr	_LVORead(a6)
+	move.l	d0,d5
+	move.l	d4,d1
+	jsr	_LVOClose(a6)
+	tst.l	d5
+	bpl	.done
+.fail	moveq	#0,d5
+.done	tst.b	whdload
+	bne	.x
+	bsr	os_off
+.x	move.l	d5,d0
+	movem.l	(sp)+,d1-d7/a0-a6
+	rts
+
+; save_file: a0 = name, a1 = buffer, d0 = bytes -> d0 = bytes written (0 = failed)
+save_file:
+	movem.l	d1-d7/a0-a6,-(sp)
+	move.l	a0,d5
+	move.l	a1,d6
+	move.l	d0,d7
+	tst.b	whdload
+	bne	.whd
+	bsr	os_on
+.whd	move.l	dosbase,a6
+	move.l	d5,d1
+	move.l	#1006,d2		; MODE_NEWFILE
+	jsr	_LVOOpen(a6)
+	move.l	d0,d4
+	beq	.fail
+	move.l	d4,d1
+	move.l	d6,d2
+	move.l	d7,d3
+	jsr	_LVOWrite(a6)
 	move.l	d0,d5
 	move.l	d4,d1
 	jsr	_LVOClose(a6)

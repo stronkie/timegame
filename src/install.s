@@ -348,6 +348,8 @@ files	dc.l	src_game,nm_game,0
 	dc.l	src_e7,nm_e7,0
 	dc.l	src_e8,nm_e8,0
 	dc.l	src_e9,nm_e9,0
+	dc.l	src_e10,nm_e10,0
+	dc.l	src_sav,nm_sav,0
 	dc.l	src_dicon,nm_dicon,F_TOBASE
 	dc.l	0
 
@@ -368,6 +370,8 @@ src_e6	dc.b	'TimeArcade:Era6.pic',0
 src_e7	dc.b	'TimeArcade:Era7.pic',0
 src_e8	dc.b	'TimeArcade:Era8.pic',0
 src_e9	dc.b	'TimeArcade:Era9.pic',0
+src_e10	dc.b	'TimeArcade:Era10.pic',0
+src_sav	dc.b	'TimeArcade:TimeArcade.sav',0
 nm_e1	dc.b	'Era1.pic',0
 nm_e2	dc.b	'Era2.pic',0
 nm_e3	dc.b	'Era3.pic',0
@@ -377,6 +381,8 @@ nm_e6	dc.b	'Era6.pic',0
 nm_e7	dc.b	'Era7.pic',0
 nm_e8	dc.b	'Era8.pic',0
 nm_e9	dc.b	'Era9.pic',0
+nm_e10	dc.b	'Era10.pic',0
+nm_sav	dc.b	'TimeArcade.sav',0
 nm_game		dc.b	'TimeArcade',0
 nm_data		dc.b	'TimeArcade.game',0
 nm_icon		dc.b	'TimeArcade.info',0

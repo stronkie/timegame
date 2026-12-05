@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'gen')
 os.makedirs(OUT, exist_ok=True)
-VERSION = os.environ.get('VER', '0.3')
+VERSION = os.environ.get('VER', '0.4')
 DEMO = os.environ.get('DEMO') == '1'
 TK = os.environ.get('AMIGA_TK', '/home/claude/amiga-toolkit')
 LZ = os.path.join(TK, 'tools', 'pack', 'lz')
@@ -341,6 +341,13 @@ add_bob('LOG1', art.LOG1); add_bob('LOG2', art.LOG2)
 add_bob('CRAB1', art.CRAB1); add_bob('CRAB2', art.CRAB2); add_bob('CRAB_FLIP', art.CRAB_FLIP)
 add_bob('CRAB1_L', mirror(parse(art.CRAB1))); add_bob('CRAB2_L', mirror(parse(art.CRAB2)))
 add_bob('COIN', [r.ljust(16, '.') for r in art.COIN])
+# V0.4: medals; 1985 the secret era
+for nm in ('MEDAL_G', 'MEDAL_S', 'MEDAL_B'): add_bob(nm, [r.ljust(16, '.') for r in getattr(art, nm)])
+add_bob('JET1', art.JET1); add_bob('JET2', art.JET2)
+add_bob('BOSS', art.BOSS)
+add_bob('CLOUD', art.CLOUD)
+add_bob('ESHOT', [r.ljust(16, '.') for r in art.ESHOT])
+add_bob('POWER', [r.ljust(16, '.') for r in art.POWER])
 
 # ------------------------------------------------------------------ backgrounds
 IMGS = []          # (label, bytes) lz files, all 320x256 game palette
@@ -963,7 +970,9 @@ def main():
 # ------------------------------------------------------------------ V0.3: the new era backgrounds
 import eras
 IMGS[:] = [x for x in IMGS if x[0] in ('bg_hub', 'pic_title', 'pic_ending')]
-ERA_SRC = ['g1_ball', 'g2_bricks', 'g3_invaders', 'g4_rocks', 'g5_maze', 'g6_barrel', 'g7_jungle', 'g8_pipes', 'g9_blocks']
+ERA_SRC = ['g1_ball', 'g2_bricks', 'g3_invaders', 'g4_rocks', 'g5_maze', 'g6_barrel', 'g7_jungle', 'g8_pipes', 'g9_blocks', 'g10_sky']
+eras.ERAS.append(eras.era_sky)
+picture('era9', eras.picture_sky(globals()))
 ERA_BG = []
 def era_pins(i):
     src = open(os.path.join(ROOT, 'src', ERA_SRC[i] + '.s')).read()

@@ -56,6 +56,15 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.4 (05-12-2026)
+- Medals per era (time based: gold / silver / bronze), best times; medals on the cabinets.
+- High score board on the hub wall (pages), name entry; Pixel the robot gives hints.
+- Special menu (push down in the hub): Marathon (all 9 eras, 3 lives, best time) and the secret era 1985
+  SKY FIGHTER (vertical shooter, 6 waves and a boss; opens with 9 gold medals). New src/g10_sky.s, Era10.pic.
+- Space Rocks fix: the bullet y speed had the wrong sign (shots went down when facing up); rocks half as fast;
+  safe respawn (waits until the middle is free).
+- Save file TimeArcade.sav (on the disk with the defaults; written with dos Write, WHDLoad: resload_SaveFile).
+
 ### V0.3 (05-12-2026)
 - New graphics: every era has its own palette (colours 0-21 shared, 22-31 per era) and a detailed
   background in the style of the era pictures; a copper sky (colour 31 per line); CRT corners;

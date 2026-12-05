@@ -267,10 +267,19 @@ dosname	dc.b	'dos.library',0
 	even
 """
 
+def default_save():
+    """the save file with the defaults (medals none, the starting high scores)"""
+    import struct
+    d = b'STA1' + bytes(10) + bytes(40)
+    for sc, nm in ((20000, b'STR'), (15000, b'ONK'), (10000, b'IE '), (5000, b'SFT'), (2500, b'MAR')):
+        d += struct.pack('>I', sc) + nm + b'\0'
+    return d + bytes(4)
+
 def main():
     exe = open(os.path.join(B, GAME), 'rb').read()
     game = open(os.path.join(B, GAME + '.game'), 'rb').read()
-    eras = [(('Era%d.pic' % i), open(os.path.join(B, 'gen', 'Era%d.pic' % i), 'rb').read()) for i in range(1, 4 if DEMO else 10)]
+    eras = [(('Era%d.pic' % i), open(os.path.join(B, 'gen', 'Era%d.pic' % i), 'rb').read()) for i in range(1, 4 if DEMO else 11)]
+    eras.append(('TimeArcade.sav', default_save()))
     packed = os.path.join(B, GAME + '.game.packed')     # the floppy gets the packed game (loads faster)
     game_adf = open(packed, 'rb').read() if os.path.exists(packed) else game
     readme = open(os.path.join(ROOT, 'ReadMe_Demo.txt' if DEMO else 'ReadMe.txt'), 'rb').read().replace(b'\r\n', b'\n')

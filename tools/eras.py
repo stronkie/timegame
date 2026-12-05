@@ -793,3 +793,49 @@ def hub(G):
             if (x + y) % 4 == 0 and y > 232: px[x, y] = C('#102')
     crt(im)
     return im, sky_grad('#103', '#214', y0=0, y1=F, mid='#326')
+
+# =========================================================================== 1985: the secret era
+def era_sky(G):
+    """1985 SKY FIGHTER: high in the sky - a copper blue gradient, thin far clouds, the sea far below"""
+    im = new('#000')
+    R(im, 0, 16, W - 1, H - 1, SKY)
+    rnd = random.Random(85)
+    for k in range(10):
+        x, y = rnd.randrange(0, W), rnd.randrange(30, 220)
+        nebula(im, x, y, rnd.randrange(30, 70), rnd.randrange(5, 10), ['#8bf', '#bdf'], 850 + k, only=[SKY])
+    stars(im, 20, 17, 80, 851, cols=('#fff',), only=[SKY], big=0)
+    hud(im, 'SKY FIGHTER  1985', G, '#012', '#24a', '#9ef')
+    crt(im)
+    return [im], im.copy(), sky_grad('#013', '#6af', y0=16, y1=255, mid='#26b'), True
+
+def picture_sky(G):
+    """the era picture of 1985 (made here: Mark's pictures stop at 1984)"""
+    im = new('#000')
+    vgrad(im, 0, 0, W - 1, H - 1, ['#013', '#125', '#26b', '#59e', '#9cf'])
+    rnd = random.Random(1985)
+    for k in range(14):
+        x, y = rnd.randrange(0, W), rnd.randrange(90, 240)
+        blob(im, x, y, rnd.randrange(30, 60), rnd.randrange(8, 14), '#fff', 1850 + k, rough=.4)
+        blob(im, x + 4, y + 5, rnd.randrange(20, 40), rnd.randrange(5, 8), '#bdf', 1860 + k, rough=.4)
+    stars(im, 60, 4, 80, 1851, cols=('#fff', '#9ef'))
+    # the frame like the other era pictures
+    R(im, 0, 0, W - 1, 3, '#47e'); R(im, 0, H - 4, W - 1, H - 1, '#47e')
+    R(im, 0, 0, 3, H - 1, '#47e'); R(im, W - 4, 0, W - 1, H - 1, '#47e')
+    R(im, 4, 4, W - 5, 4, '#9ef'); R(im, 4, H - 5, W - 5, H - 5, '#124')
+    # Stronkie's jet, big (the 1978 ship x4)
+    pix = G['parse'](G['art'].SHIP)
+    for y, row in enumerate(pix):
+        for x, c in enumerate(row):
+            if c is not None: R(im, 128 + x * 4, 118 + y * 4, 131 + x * 4, 121 + y * 4, G['PALRGB'][c])
+    # enemy jets
+    for (jx, jy) in ((60, 70), (230, 60), (250, 110)):
+        jp = G['parse'](G['art'].JET1)
+        for y, row in enumerate(jp):
+            for x, c in enumerate(row):
+                if c is not None: R(im, jx + x * 2, jy + y * 2, jx + x * 2 + 1, jy + y * 2 + 1, G['PALRGB'][c])
+    text_rgb(im, G, 0, 14, 'SKY FIGHTER', 11, shadow=10, scale=3, centre=True)
+    text_rgb(im, G, 0, 44, 'YEAR 1985 - THE SECRET ERA', 6, shadow=0, centre=True)
+    R(im, 8, H - 22, W - 9, H - 9, '#124'); R(im, 8, H - 22, W - 9, H - 22, '#47e')
+    text_rgb(im, G, 16, H - 19, 'PRESS FIRE TO START', 11, shadow=0)
+    text_rgb(im, G, 208, H - 19, 'GOLD STAR!', 9, shadow=0)
+    return im

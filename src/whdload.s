@@ -252,6 +252,13 @@ h_open:					; d1 = name, d2 = mode -> d0 = handle
 	move.l	d1,FNAME
 	clr.l	FPOS
 	clr.l	FLEN
+	move.l	#1,FMODE
+	cmp.l	#1006,d2		; a new file: written in one go by h_write
+	bne.s	.rd
+	move.l	#2,FMODE
+	moveq	#1,d0
+	bra.s	.x
+.rd
 	move.l	d1,a0
 	move.l	_resload(pc),a2
 	jsr	resload_GetFileSize(a2)
@@ -281,8 +288,19 @@ h_read:					; d2 = buffer, d3 = bytes -> d0 = read
 .x	movem.l	(sp)+,d1-d3/a0-a2
 	rts
 
-h_write:
+h_write:				; d2 = buffer, d3 = bytes (the whole file)
+	movem.l	d1-d3/a0-a2,-(sp)
 	moveq	#0,d0
+	cmp.l	#2,FMODE
+	bne.s	.x
+	move.l	d3,d0
+	move.l	FNAME,a0
+	move.l	d2,a1
+	move.l	_resload(pc),a2
+	jsr	resload_SaveFile(a2)
+	move.l	(sp),d0
+	move.l	8(sp),d0		; d3 = bytes written
+.x	movem.l	(sp)+,d1-d3/a0-a2
 	rts
 
 h_close:

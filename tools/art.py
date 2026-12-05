@@ -620,3 +620,86 @@ COIN = [
     "..kYYYYk..",
     "...kkkk...",
 ]
+
+# ---------------------------------------------------------------- V0.4: medals
+def medal(c1, c2, c3):
+    return [r.replace('1', c1).replace('2', c2).replace('3', c3) for r in [
+        ".kk..kk.",
+        ".krkkbk.",
+        "..krbk..",
+        ".kk2kk..",
+        "k22122k.",
+        "k21332k.",
+        "k23332k.",
+        ".k222k..",
+        "..kkk...",
+    ]]
+MEDAL_G = medal('w', 'y', 'Y')
+MEDAL_S = medal('w', '3', '2')
+MEDAL_B = medal('6', '5', '4')
+
+# ---------------------------------------------------------------- 1985 SKY FIGHTER (the secret era)
+JET1 = [
+    "......k..k......",
+    ".....krkkrk.....",
+    ".....krrrrk.....",
+    "..kk.krwwrk.kk..",
+    ".k22kkrrrrkk22k.",
+    "k2321rrkkrr1232k",
+    "k3332rrrrrr2333k",
+    ".kkk.krrrrk.kkk.",
+    ".....k3rr3k.....",
+    "......kyyk......",
+    ".......kk.......",
+]
+JET2 = JET1[:9] + ["......kook......", ".......yy......."]
+BOSS = [
+    "..............kkkkkkkkkkkkkkkkkkkk..............",
+    "............kk22222222222222222222kk............",
+    "..........kk2222333333333333333322222kk.........",
+    ".kkkk....k22233322222222222222223332222k....kkkk",
+    "k1212k..k2223222rrrrrrrrrrrrrrrr2223222k..k2121k",
+    "k2323kkk222322rrrrrrrrrrrrrrrrrrrr2232222kk3232k",
+    "k3333222223222rrrrwwrrrrrrrrwwrrrr222322222k333k",
+    "k3333222223222rrrwkkwrrrrrrwkkwrrr2223222223333k",
+    ".k33322222322rrrrwkkwrrrrrrwkkwrrrr22232222333k.",
+    "..kk3222223222rrrrwwrrrrrrrrwwrrrr222322223kk...",
+    "....k32222322222rrrrrrrrrrrrrrrr22222322223k....",
+    ".....k3222232222222222kkkk22222222222322223k....",
+    ".....k32222322222222kkookkk222222222232223k.....",
+    "......k3222232222222koyyyok22222222232223k......",
+    "......k32222322222222kooookk2222222322223k......",
+    ".......k322223222222222kkkk222222222322223k.....",
+    "........k3222322222222222222222222232223k.......",
+    ".........k32223333333333333333333332223k........",
+    "..........k322222222222222222222222223k.........",
+    "...........kk3222222222222222222222233kk........",
+    ".............kk33222222222222222222kk...........",
+    "...............kk3333kk3333kk3333kk.............",
+    ".................kokk..kokk..kokk...............",
+    ".................kyyk..kyyk..kyyk...............",
+    "..................kk....kk....kk................",
+]
+CLOUD = [
+    "..........wwww..................",
+    "......wwwwccccww.....wwww.......",
+    "....wwccccccccccwwwwwccccww.....",
+    "..wwcccccccccccccccccccccccww...",
+    ".wcccccccccccccccccccccccccccw..",
+    "wcccccccccccccccccccccccccccccw.",
+    "wllcccccccccccccccccccccccclllw.",
+    ".wlllllcccccccccccccccclllllw...",
+    "...wwlllllllllllllllllllllww....",
+    "......wwwwwwwwwwwwwwwwwww.......",
+]
+ESHOT = ["koyk", "kyyk", "koyk", ".kk."]
+POWER = [
+    "..kkkkkk..",
+    ".kbbbbbbk.",
+    "kbbwwwbbbk",
+    "kbbwbbwbbk",
+    "kbbwwwbbbk",
+    "kbbwbbbbbk",
+    ".kbwbbbbk.",
+    "..kkkkkk..",
+]

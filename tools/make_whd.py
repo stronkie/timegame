@@ -153,7 +153,9 @@ def main():
     drawer = MD.diskobject(2, MD.drawer_image())
     files = [(slave_name, slave), ('TimeArcade.dat', data), (drawer_name + '.info', icon),
              ('ReadMe.txt', readme), ('ReadMe_WHDLoad.txt', whd_txt)]
-    files += [('Era%d.pic' % i, open(os.path.join(B, 'gen', 'Era%d.pic' % i), 'rb').read()) for i in range(1, 4 if demo else 10)]
+    files += [('Era%d.pic' % i, open(os.path.join(B, 'gen', 'Era%d.pic' % i), 'rb').read()) for i in range(1, 4 if demo else 11)]
+    import make_disk
+    files.append(('TimeArcade.sav', make_disk.default_save()))
     for n, b in files: open(os.path.join(out, n), 'wb').write(b)
     entries = [(drawer_name, None)] + [(drawer_name + '/' + n, b) for n, b in files] + [(drawer_name + '.info', drawer)]
     lha = os.path.join(B, 'StronkiesTimeArcade_V%s%s_WHDLoad.lha' % (VER, '_DEMO' if demo else ''))

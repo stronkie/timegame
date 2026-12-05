@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.3
+Stronkie's Time Arcade  V0.4
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -18,7 +18,9 @@ START
 
 CONTROLS
   Joystick or cursor keys to move, fire or Space/Return.
-  In the Time Arcade: walk to the open portal and push up.
+  In the Time Arcade: walk to an open cabinet and push up.
+  Push down in the Time Arcade: the special menu (Marathon, the
+  secret era 1985).
   P pause   M music on/off   Esc back (in a game: back to the arcade,
   on the title: quit to Workbench)   Help on the title: the story.
 
@@ -46,7 +48,25 @@ THE NINE ERAS (in this order)
 
   Win a game = 1 Time Crystal.  All 9 = the final ending.
 
+MEDALS, MARATHON AND THE SECRET ERA
+  Every era gives a medal for your time: gold, silver or bronze (the
+  crystal screen shows the time you need for gold). The medals show on
+  the cabinets, the high score board on the wall turns its pages.
+  Marathon (after all 9 crystals): all nine eras in a row with 3 lives,
+  for the best time. Get gold in all nine eras and the secret era 1985
+  opens: SKY FIGHTER, a shoot-em-up with a big bomber at the end.
+  Medals, best times and high scores are saved on the disk
+  (TimeArcade.sav) - keep the disk write-enabled.
+
 CHANGES
+  V0.4  (05-12-2026)  Medals (gold/silver/bronze) for every era, a high
+        score board and Pixel the robot with hints in the Time Arcade,
+        name entry for high scores, the special menu with Marathon mode
+        (all 9 eras in a row) and the secret era 1985 SKY FIGHTER (for 9
+        gold medals). Everything is saved on the disk.
+        Space Rocks: the shots now fly straight out of the nose (they went
+        the wrong way up/down), the rocks are half as fast, and after a
+        crash the ship only comes back when the middle is free.
   V0.3  (05-12-2026)  New graphics: every era has its own colours and a
         detailed background in the style of the era pictures, a colour
         sky, CRT screen corners, a new Time Arcade (an arcade hall with

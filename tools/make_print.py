@@ -17,7 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = os.environ.get('VER', '0.3')
+VER = os.environ.get('VER', '0.4')
 FONT = open(os.path.join(ROOT, 'build', 'gen', 'font8.bin'), 'rb').read()
 SHOT = lambda n: os.path.join(ROOT, 'screenshots', 'StronkiesTimeArcade_%s.png' % n)
 ERA = lambda i: os.path.join(ROOT, 'art', 'src', ['01_stronk-ball_1972', '02_brick-breaker_1976', '03_star-invaders_1978',
@@ -137,9 +137,11 @@ def manual():
     y = para(c, '<b>Controls:</b> joystick or cursor keys to move, fire or Space / Return. <b>P</b> pause, <b>M</b> music on/off, '
              '<b>Esc</b> back (in a game: back to the Time Arcade; on the title: back to Workbench). <b>Help</b> on the title shows the story.',
              14 * mm, y - 6, W - 28 * mm, 8.8)
-    y = para(c, '<b>The Time Arcade:</b> walk left and right and push up (or fire) in front of an open portal. A portal with a '
-             'crystal can be played again for points. After the time jump you see the picture of the era: press fire to start. '
-             'Lose and you can try again at once - or go back to the arcade.', 14 * mm, y - 6, W - 28 * mm, 8.8)
+    y = para(c, '<b>The Time Arcade:</b> walk left and right and push up (or fire) in front of an open cabinet. A cabinet with a '
+             'crystal can be played again for points and a better medal. After the time jump you see the picture of the era: press fire to start. '
+             'Lose and you can try again at once - or go back to the arcade. <b>Medals:</b> finish an era fast for gold, silver or bronze. '
+             '<b>Push down</b> in the arcade for the special menu: <b>Marathon</b> (all nine eras in a row, 3 lives) and the '
+             '<b>secret era 1985</b> (for nine gold medals). Medals and high scores are saved on the disk.', 14 * mm, y - 6, W - 28 * mm, 8.8)
     sw = (W - 34 * mm) / 2
     img(c, SHOT('03_time_jump'), 14 * mm, y - 10 - sw * .8, sw, border=NAVY)
     img(c, SHOT('13_crystal'), 20 * mm + sw, y - 10 - sw * .8, sw, border=NAVY)

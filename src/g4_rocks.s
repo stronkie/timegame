@@ -50,7 +50,11 @@ g4_rocks:
 	bne	.rocks
 	tst.w	b4_lives
 	beq	.lost
+	bsr	b4_clear		; (V0.4: only back when the middle is free)
+	beq	.wait
 	bsr	b4_respawn
+	bra	.rocks
+.wait	move.w	#1,b4_dead
 	bra	.rocks
 .alive	bsr	b4_ship
 .rocks	bsr	b4_move_rocks
@@ -133,6 +137,31 @@ g4_rocks:
 	moveq	#0,d0
 	rts
 .esc	moveq	#-1,d0
+	rts
+
+; b4_clear -> Z set when a rock is near the middle (no respawn yet)
+b4_clear:
+	movem.l	d0-d1/d7/a0,-(sp)
+	lea	b4_rocks,a0
+	moveq	#B4_NROCK-1,d7
+.l	tst.w	RK_ON(a0)
+	beq	.n
+	move.w	RK_X(a0),d0
+	asr.w	#6,d0
+	sub.w	#152-56,d0
+	cmp.w	#112+16,d0
+	bhs	.n
+	move.w	RK_Y(a0),d0
+	asr.w	#6,d0
+	sub.w	#128-56,d0
+	cmp.w	#112+16,d0
+	bhs	.n
+	moveq	#0,d0			; a rock is there
+	bra	.x
+.n	lea	16(a0),a0
+	dbf	d7,.l
+	moveq	#1,d0
+.x	movem.l	(sp)+,d0-d1/d7/a0
 	rts
 
 b4_respawn:
@@ -227,10 +256,9 @@ b4_ship:
 	asl.w	#3,d4
 	sub.w	d4,d0
 	move.w	d0,4(a2)
-	muls	#5,d2			; 5 pixels per frame
-	muls	#5,d3
-	add.w	b4_vx,d2
-	sub.w	b4_vy,d3
+	muls	#6,d2			; 6 pixels per frame, straight out of the nose
+	muls	#6,d3
+	neg.w	d3			; (up = minus y)
 	move.w	d2,6(a2)
 	move.w	d3,b4_bvy-b4_bul(a2)
 	moveq	#SFX_SHOOT,d0
@@ -298,7 +326,7 @@ b4_new_rock:
 	bsr	rnd_range
 	add.w	#24,d0
 	mulu	d2,d0
-	lsr.w	#2,d0
+	lsr.w	#3,d0			; (V0.4: half as fast)
 	move.w	d0,RK_VX(a0)
 	bsr	rnd
 	btst	#4,d0
@@ -308,7 +336,7 @@ b4_new_rock:
 	bsr	rnd_range
 	add.w	#24,d0
 	mulu	d2,d0
-	lsr.w	#2,d0
+	lsr.w	#3,d0			; (V0.4: half as fast)
 	move.w	d0,RK_VY(a0)
 	bsr	rnd
 	btst	#5,d0
