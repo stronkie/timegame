@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'gen')
 os.makedirs(OUT, exist_ok=True)
-VERSION = os.environ.get('VER', '0.2')
+VERSION = os.environ.get('VER', '0.3')
 DEMO = os.environ.get('DEMO') == '1'
 TK = os.environ.get('AMIGA_TK', '/home/claude/amiga-toolkit')
 LZ = os.path.join(TK, 'tools', 'pack', 'lz')
@@ -216,7 +216,9 @@ BOBS = []          # (name, bytes)
 def add_bob(name, rows_or_pix):
     pix = parse(rows_or_pix) if isinstance(rows_or_pix[0], str) else rows_or_pix
     BOBS.append((name, bob_bytes(pix)))
+    BOBUSE[name] = set(c for row in pix for c in row if c is not None)
     return pix
+BOBUSE = {}
 
 def stronkie_set(prefix, mapping=None, band=False):
     frames = [('STAND', art.ST_STAND), ('WALK1', art.ST_WALK1), ('WALK2', art.ST_WALK2),
@@ -866,7 +868,10 @@ def main():
     L.append('game_pal:\tdc.w\t' + ','.join('$%03x' % c for c in PAL))
     hp = list(PAL)
     for i, c in zip(CYCLE, PORTAL_COLS): hp[i] = c
-    L.append('hub_pal:\tdc.w\t' + ','.join('$%03x' % c for c in hp))
+    L.append('title_pal:\tdc.w\t' + ','.join('$%03x' % c for c in hp))
+    L.append('hub_pal:\tdc.w\t' + ','.join('$%03x' % c for c in HUB_PAL))
+    L.append('hub_sky:\tdc.w\t' + ','.join('$%03x' % c for c in HUB_SKY))
+    L.append('CAB_SX\tequ\t%d\nCAB_SY\tequ\t%d\nCAB_SW\tequ\t%d\nCAB_SH\tequ\t%d' % (eras.HUB['SCR_X'], eras.HUB['SCR_Y'], eras.HUB['SCR_W'], eras.HUB['SCR_H']))
     for name, o in offs.items(): L.append('B_%s\tequ\t%d' % (name, o))
     L.append('CYC0\tequ\t%d\nCYC1\tequ\t%d\nCYC2\tequ\t%d\nCYC3\tequ\t%d' % CYCLE)
     # images
@@ -875,11 +880,32 @@ def main():
         if DEMO and label in DEMO_SKIP: continue      # the free demo: only the first three eras
         L.append('\tsection\tgfx_%s,data_c' % label)
         L.append('%s:\tincbin\t"%s.lz"' % (label, label))
-    # the era pictures are files on the disk: 32 palette words, then the lz data
+    # the era files on the disk: the era picture and the era backgrounds
+    #   dc.l pic_offset, bg_offset
+    #   pic:  32 palette words, lz
+    #   bg:   dc.w flags (1 = copper sky, 2 = clean image), images; 32 palette words;
+    #         [256 sky words]; dc.l offsets (images..., clean) from bg; lz data
+    sizes = []
     for i, (label, words, n) in enumerate(PICS):
-        data = b''.join(struct.pack('>H', c) for c in words) + open(os.path.join(OUT, label + '.lz'), 'rb').read()
+        pic = b''.join(struct.pack('>H', c) for c in words) + open(os.path.join(OUT, label + '.lz'), 'rb').read()
+        if len(pic) & 1: pic += b'\0'
+        eb = ERA_BG[i]
+        lzs = [open(os.path.join(OUT, nm + '.lz'), 'rb').read() for nm in eb['imgs']]
+        if eb['clean']: lzs.append(open(os.path.join(OUT, eb['clean'] + '.lz'), 'rb').read())
+        flags = (1 if eb['sky'] else 0) | (2 if eb['clean'] else 0) | (4 if eb['patch'] else 0)
+        head = struct.pack('>HH', flags, len(eb['imgs'])) + b''.join(struct.pack('>H', c) for c in eb['pal'])
+        if eb['sky']: head += b''.join(struct.pack('>H', c) for c in eb['sky'])
+        if eb['patch']: head += struct.pack('>H', eb['patch'])
+        o = len(head) + 4 * len(lzs)
+        offs = []
+        for z in lzs:
+            offs.append(o); o += len(z) + (len(z) & 1)
+        bg = head + b''.join(struct.pack('>I', x) for x in offs) + b''.join(z + (b'\0' if len(z) & 1 else b'') for z in lzs)
+        data = struct.pack('>II', 8, 8 + len(pic)) + pic + bg
         open(os.path.join(OUT, 'Era%d.pic' % (i + 1)), 'wb').write(data)
-    L.append('ERA_MAXSIZE\tequ\t%d' % (max(n for _, _, n in PICS) + 64 + 64))
+        sizes.append(len(data))
+    print('era files:', sizes, 'total', sum(sizes))
+    L.append('ERA_MAXSIZE\tequ\t%d' % (max(sizes) + 64))
     L.append('\tsection\tlevels,data')
     # 1976
     L.append('BRICK_X0\tequ\t%d\nBRICK_Y0\tequ\t%d\nBRICK_W\tequ\t%d\nBRICK_H\tequ\t%d\nBRICK_COLS\tequ\t%d\nBRICK_ROWS\tequ\t%d'
@@ -919,7 +945,6 @@ def main():
         vals += [sc['gem'][0], sc['gem'][1], 1 if sc.get('temple') else 0]
         vals += [0] * (32 - len(vals))
         L.append('\tdc.w\t' + ','.join(map(str, vals)))
-    if not DEMO: L.append('jg_bgs:\tdc.l\t' + ','.join('bg_jungle%d' % i for i in range(len(JG_SCREENS))))
     # 1983
     L.append('PB_NPLAT\tequ\t%d' % len(PB_PLAT))
     L.append('pb_plat:\t; surface y, x0, x1')
@@ -934,5 +959,84 @@ def main():
     # sprite sheet preview
     tot = sum(n for _, n in IMGS) + sum(n for _, _, n in PICS)
     print('gfx: %d bobs (%d bytes), %d backgrounds + %d pictures (%d bytes packed)' % (len(BOBS), len(blob), len(IMGS), len(PICS), tot))
+
+# ------------------------------------------------------------------ V0.3: the new era backgrounds
+import eras
+IMGS[:] = [x for x in IMGS if x[0] in ('bg_hub', 'pic_title', 'pic_ending')]
+ERA_SRC = ['g1_ball', 'g2_bricks', 'g3_invaders', 'g4_rocks', 'g5_maze', 'g6_barrel', 'g7_jungle', 'g8_pipes', 'g9_blocks']
+ERA_BG = []
+def era_pins(i):
+    src = open(os.path.join(ROOT, 'src', ERA_SRC[i] + '.s')).read()
+    pins = set()
+    for nm in set(re.findall(r'B_(\w+)', src)):
+        pins |= BOBUSE.get(nm, set())
+    for m in re.findall(r'moveq\s+#(\d+),d[24]', src): pins.add(int(m))
+    return {p for p in pins if p < 32}
+for i, fn in enumerate(eras.ERAS):
+    imgs, clean, sky, use_sky = fn(globals())
+    pins = era_pins(i)
+    if use_sky and 31 in pins:
+        print('era %d: colour 31 is used by a sprite - no copper sky' % (i + 1)); use_sky = False
+    allimgs = imgs + ([clean] if clean else [])
+    pal, usable = eras.build_palette(allimgs, PAL, pins, use_sky)
+    words = eras.pal_words(pal)
+    if use_sky: words[31] = sky[0]
+    names = []
+    patch = eras.JUNGLE_PATCH if fn is eras.era_jungle else 0
+    q0 = None
+    for k, im in enumerate(imgs):
+        q = eras.quantize(im, pal, usable, use_sky)
+        nm = 'era%d_bg%d' % (i + 1, k)
+        if patch and k > 0:
+            # the same as screen 1 above the patch row?
+            a = list(q.crop((0, 0, 320, patch)).getdata()); b = list(q0.crop((0, 0, 320, patch)).getdata())
+            assert a == b, 'jungle screen %d differs above the patch row' % k
+            lzpack(planar(q)[patch * 200:], nm)
+        else:
+            lzpack(planar(q), nm)
+            q0 = q
+        names.append(nm)
+        if k < 3:
+            pv = q.convert('RGB') if False else None
+            flat = []
+            for c in words: flat += [(c >> 8) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17]
+            qq = q.copy(); qq.putpalette(flat + [0] * (768 - len(flat))); pv = qq.convert('RGB')
+            if use_sky:
+                qp = q.load(); vp = pv.load()
+                for yy in range(256):
+                    c = sky[yy]; rgbc = ((c >> 8) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17)
+                    for xx in range(320):
+                        if qp[xx, yy] == 31: vp[xx, yy] = rgbc
+            pv.resize((640, 512), Image.NEAREST).save(os.path.join(OUT, 'preview_' + nm + '.png'))
+    cn = None
+    if clean:
+        q = eras.quantize(clean, pal, usable, use_sky)
+        cn = 'era%d_clean' % (i + 1); lzpack(planar(q), cn)
+    ERA_BG.append(dict(imgs=names, clean=cn, pal=words, sky=sky if use_sky else None, patch=patch))
+    print('era %d: pinned %s, free colours %s' % (i + 1, sorted(p for p in pins if p > 21), [x for x in usable if x > 21]))
+
+# the hub: the arcade hall (own palette, the portal colours cycle, colour 30 = copper wall glow)
+import bigstronkie
+for nm, pix in bigstronkie.FRAMES.items():
+    add_bob('BIG_%s_R' % nm, pix); add_bob('BIG_%s_L' % nm, mirror(pix))
+hub_img, HUB_SKY = eras.hub(globals())
+hub_base = list(PAL)
+for i, c in zip(CYCLE, PORTAL_COLS): hub_base[i] = c
+HUB_PAL_RGB, hub_usable = eras.build_palette([hub_img], hub_base, set(CYCLE) | {17, 18, 7, 14}, True, sky_idx=30)
+HUB_PAL = eras.pal_words(HUB_PAL_RGB)
+HUB_PAL[30] = HUB_SKY[0]
+hq = eras.quantize(hub_img, HUB_PAL_RGB, hub_usable, True, sky_idx=30)
+IMGS[:] = [x for x in IMGS if x[0] != 'bg_hub']
+IMGS.insert(0, ('bg_hub', lzpack(planar(hq), 'bg_hub')))
+flat = []
+for c in HUB_PAL: flat += [(c >> 8) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17]
+hp_ = hq.copy(); hp_.putpalette(flat + [0] * (768 - len(flat))); hpv = hp_.convert('RGB')
+qp = hq.load(); vp = hpv.load()
+for yy in range(256):
+    c = HUB_SKY[yy]
+    for xx in range(320):
+        if qp[xx, yy] == 30: vp[xx, yy] = ((c >> 8) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17)
+hpv.resize((640, 512), Image.NEAREST).save(os.path.join(OUT, 'preview_bg_hub.png'))
+HUB_FLOOR, PORTAL_X0, PORTAL_DX, PORTAL_Y = eras.HUB['FLOOR'], eras.HUB['X0'], eras.HUB['DX'], eras.HUB['PORTAL_Y']
 
 main()

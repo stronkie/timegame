@@ -22,7 +22,7 @@ P_DEAD		equ	4
 
 	section	code,code
 g6_barrel:
-	lea	bg_barrel,a0
+	moveq	#0,d0
 	lea	song_era6,a1
 	bsr	game_setup
 	move.w	#3,g6_lives
@@ -172,7 +172,7 @@ g6_player:
 	moveq	#16,d2
 	moveq	#12,d3
 	moveq	#2,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	moveq	#SFX_POWER,d0
 	bsr	sfx
 .nh	tst.w	g6_ham

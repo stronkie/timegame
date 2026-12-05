@@ -18,7 +18,7 @@ IV_T		equ	6
 
 	section	code,code
 g3_invaders:
-	lea	bg_invaders,a0
+	moveq	#0,d0
 	lea	song_era3,a1
 	bsr	game_setup
 	move.w	#3,b3_lives
@@ -87,7 +87,7 @@ g3_invaders:
 	moveq	#16,d2
 	moveq	#12,d3
 	moveq	#0,d4
-	bsr	fill_rect
+	bsr	restore_rect
 .nbm	; the ship
 	tst.w	b3_dead
 	beq	.alive
@@ -230,7 +230,7 @@ b3_march:
 	moveq	#16,d2
 	moveq	#12,d3
 	moveq	#0,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	move.l	(sp)+,a1
 	tst.w	b3_down
 	beq	.side
@@ -331,13 +331,13 @@ b3_shot_move:
 	moveq	#16,d2
 	moveq	#12,d3
 	moveq	#0,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	tst.w	b3_boom			; the last explosion goes away now
 	beq	.nb
 	movem.l	d0-d1,-(sp)
 	move.w	b3_boomx,d0
 	move.w	b3_boomy,d1
-	bsr	fill_rect
+	bsr	restore_rect
 	movem.l	(sp)+,d0-d1
 .nb	move.w	d0,b3_boomx
 	move.w	d1,b3_boomy
@@ -375,7 +375,7 @@ b3_shield_hit:
 	moveq	#5,d2
 	moveq	#5,d3
 	moveq	#0,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	movem.l	(sp)+,d1-d4/a0
 	moveq	#1,d0
 	rts
@@ -383,27 +383,41 @@ b3_shield_hit:
 .no	moveq	#0,d0
 	rts
 
-; bg_pixel: d0 = x, d1 = y -> d2 = colour of the background there
+; bg_pixel: d0 = x, d1 = y -> d2 = colour of the background there, 0 when it
+; is the clean background (a shield pixel is in bgbuf only)
 bg_pixel:
-	movem.l	d0-d1/d3/a0,-(sp)
+	movem.l	d0-d1/d3-d4/a0-a1,-(sp)
 	lea	bgbuf,a0
+	lea	cleanbuf,a1
 	mulu	#ROWB,d1
 	add.l	d1,a0
+	add.l	d1,a1
 	move.w	d0,d3
 	lsr.w	#3,d3
 	add.w	d3,a0
+	add.w	d3,a1
 	not.w	d0
 	and.w	#7,d0			; bit
 	moveq	#0,d2
+	moveq	#0,d4
 	moveq	#PLANES-1,d3
 	lea	PLANES*SCRW(a0),a0
+	lea	PLANES*SCRW(a1),a1
 .p	lea	-SCRW(a0),a0
+	lea	-SCRW(a1),a1
 	add.w	d2,d2
+	add.w	d4,d4
 	btst	d0,(a0)
 	beq	.z
 	addq.w	#1,d2
-.z	dbf	d3,.p
-	movem.l	(sp)+,d0-d1/d3/a0
+.z	btst	d0,(a1)
+	beq	.y
+	addq.w	#1,d4
+.y	dbf	d3,.p
+	cmp.w	d2,d4
+	bne	.x
+	moveq	#0,d2
+.x	movem.l	(sp)+,d0-d1/d3-d4/a0-a1
 	rts
 
 ; bombs: [on.w, x.w, y.w, -]

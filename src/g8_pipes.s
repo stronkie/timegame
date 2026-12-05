@@ -31,7 +31,7 @@ EN_WAIT		equ	4
 
 	section	code,code
 g8_pipes:
-	lea	bg_pipes,a0
+	moveq	#0,d0
 	lea	song_era8,a1
 	bsr	game_setup
 	move.w	#3,g8_lives

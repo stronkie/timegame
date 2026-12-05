@@ -16,7 +16,7 @@ RK_VAR		equ	12
 
 	section	code,code
 g4_rocks:
-	lea	bg_rocks,a0
+	moveq	#0,d0
 	lea	song_era4,a1
 	bsr	game_setup
 	move.w	#3,b4_lives

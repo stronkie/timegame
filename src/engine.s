@@ -343,6 +343,7 @@ build_copper:
 ; bars_on: a0 = 256 colour words for colour 0 (one per line), bars_off
 bars_set:
 	movem.l	d0-d1/a0-a1,-(sp)
+	sf	sky_on
 	lea	cop_bars,a1
 	move.w	#255,d1
 .l	cmp.l	#$ffdffffe,(a1)
@@ -354,8 +355,10 @@ bars_set:
 	dbf	d1,.l
 	movem.l	(sp)+,d0-d1/a0-a1
 	rts
+sky_off:
 bars_off:
 	movem.l	d1/a1,-(sp)
+	sf	sky_on
 	lea	cop_bars,a1
 	move.w	#255,d1
 .l	cmp.l	#$ffdffffe,(a1)
@@ -433,11 +436,79 @@ update_colours:
 	move.w	d0,(a1)
 	addq.l	#4,a1
 	dbf	d7,.c
+	bra	sky_colours
 .x	rts
 .full	moveq	#31,d7
 .f	move.w	(a0)+,(a1)
 	addq.l	#4,a1
 	dbf	d7,.f
+	bra	sky_colours
+
+; sky_colours: the copper sky (colour 31 per line) at the fade level
+sky_colours:
+	tst.b	sky_on
+	beq	.x
+	move.l	sky_src,a0
+	lea	cop_bars,a1
+	move.w	fade_level,d4
+	move.w	#255,d7
+	cmp.w	#16,d4
+	bhs	.full
+	; a table: value 0..15 -> faded
+	lea	fade_tab,a2
+	moveq	#15,d1
+.t	move.w	d1,d0
+	mulu	d4,d0
+	lsr.w	#4,d0
+	move.b	d0,(a2,d1.w)
+	dbf	d1,.t
+.l	cmp.l	#$ffdffffe,(a1)
+	bne	.n
+	addq.l	#4,a1
+.n	move.w	(a0)+,d0
+	move.w	d0,d1
+	lsr.w	#8,d1
+	and.w	#15,d1
+	move.b	(a2,d1.w),d1
+	lsl.w	#8,d1
+	move.w	d0,d2
+	lsr.w	#4,d2
+	and.w	#15,d2
+	move.b	(a2,d2.w),d2
+	lsl.w	#4,d2
+	and.w	#15,d0
+	move.b	(a2,d0.w),d0
+	or.w	d1,d0
+	or.w	d2,d0
+	move.w	d0,6(a1)
+	addq.l	#8,a1
+	dbf	d7,.l
+.x	rts
+.full
+.fl	cmp.l	#$ffdffffe,(a1)
+	bne	.fn
+	addq.l	#4,a1
+.fn	move.w	(a0)+,6(a1)
+	addq.l	#8,a1
+	dbf	d7,.fl
+	rts
+
+; sky_set: a0 = 256 colour words for colour 31 (one per line); sky_off
+sky_set:
+	movem.l	d1/a0-a1,-(sp)
+	move.l	a0,sky_src
+	lea	cop_bars,a1
+	move.w	#255,d1
+.l	cmp.l	#$ffdffffe,(a1)
+	bne	.n
+	addq.l	#4,a1
+.n	move.w	sky_reg,4(a1)
+	clr.w	6(a1)
+	addq.l	#8,a1
+	dbf	d1,.l
+	st	sky_on
+	st	pal_dirty
+	movem.l	(sp)+,d1/a0-a1
 	rts
 
 ;==============================================================================
@@ -773,6 +844,68 @@ fill_rect:
 .x	movem.l	(sp)+,d0-d7/a0-a2/a5
 	rts
 
+; restore_rect: d0 = x, d1 = y, d2 = width, d3 = height (d4 ignored):
+; the clean background (cleanbuf) -> the background and both screens
+restore_rect:
+	movem.l	d0-d7/a0-a2/a5,-(sp)
+	tst.w	d2
+	ble	.x
+	tst.w	d3
+	ble	.x
+	lea	CUSTOM,a5
+	mulu	#ROWB,d1
+	move.w	d0,d5
+	lsr.w	#4,d5
+	move.w	d5,d6
+	add.w	d6,d6
+	ext.l	d6
+	add.l	d6,d1			; d1 = offset
+	move.w	d0,d6
+	and.w	#15,d6
+	moveq	#-1,d7
+	lsr.w	d6,d7			; first word mask
+	swap	d7
+	add.w	d2,d0
+	subq.w	#1,d0
+	move.w	d0,d6
+	lsr.w	#4,d6
+	sub.w	d5,d6
+	addq.w	#1,d6			; words
+	and.w	#15,d0
+	moveq	#15,d2
+	sub.w	d0,d2
+	moveq	#-1,d0
+	lsl.w	d2,d0
+	move.w	d0,d7			; d7 = first:last mask
+	moveq	#SCRW,d2
+	sub.w	d6,d2
+	sub.w	d6,d2			; modulo (all 5 planes of a row in one go)
+	mulu	#PLANES,d3
+	lsl.w	#6,d3
+	or.w	d6,d3			; bltsize
+	lea	cleanbuf,a0
+	add.l	d1,a0
+	lea	draw_targets,a2
+	moveq	#2,d6
+.t	move.l	(a2)+,a1
+	add.l	d1,a1
+.w	btst	#6,2(a5)
+	bne	.w
+	move.l	#$07ca0000,$40(a5)	; D = A.B + !A.C (A = the masks)
+	move.l	d7,$44(a5)
+	move.w	#$ffff,$74(a5)
+	move.w	d2,$62(a5)
+	move.w	d2,$60(a5)
+	move.w	d2,$66(a5)
+	move.l	a0,$4c(a5)
+	move.l	a1,$48(a5)
+	move.l	a1,$54(a5)
+	move.w	d3,$58(a5)
+	dbf	d6,.t
+	bsr	wait_blit
+.x	movem.l	(sp)+,d0-d7/a0-a2/a5
+	rts
+
 ; clear_all: d0 = colour: background and both screens filled
 clear_all:
 	movem.l	d0-d4,-(sp)
@@ -839,6 +972,11 @@ show_bg:
 	lea	bgbuf,a1
 	lea	SCRSIZE(a1),a2
 	bsr	unpack
+	lea	bgbuf,a0		; the clean background = this one
+	lea	cleanbuf,a1
+	move.w	#SCRSIZE/4-1,d0
+.c	move.l	(a0)+,(a1)+
+	dbf	d0,.c
 	bsr	screen_flush
 	movem.l	(sp)+,d0-d7/a0-a6
 	rts

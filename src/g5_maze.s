@@ -24,7 +24,7 @@ HOME_Y		equ	7*16
 
 	section	code,code
 g5_maze:
-	lea	bg_maze,a0
+	moveq	#0,d0
 	lea	song_era5,a1
 	bsr	game_setup
 	lea	maze_map,a0
@@ -221,7 +221,7 @@ g5_eat:
 	moveq	#4,d2
 	moveq	#4,d3
 	moveq	#2,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	moveq	#10,d0
 	bsr	add_score
 	not.b	g5_eatsnd
@@ -238,7 +238,7 @@ g5_eat:
 	moveq	#16,d2
 	moveq	#14,d3
 	moveq	#2,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	moveq	#50,d0
 	bsr	add_score
 	moveq	#SFX_POWER,d0

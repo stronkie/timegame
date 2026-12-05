@@ -17,7 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = os.environ.get('VER', '0.2')
+VER = os.environ.get('VER', '0.3')
 FONT = open(os.path.join(ROOT, 'build', 'gen', 'font8.bin'), 'rb').read()
 SHOT = lambda n: os.path.join(ROOT, 'screenshots', 'StronkiesTimeArcade_%s.png' % n)
 ERA = lambda i: os.path.join(ROOT, 'art', 'src', ['01_stronk-ball_1972', '02_brick-breaker_1976', '03_star-invaders_1978',

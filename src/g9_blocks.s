@@ -12,7 +12,7 @@ B9_NY		equ	50
 
 	section	code,code
 g9_blocks:
-	lea	bg_blocks,a0
+	moveq	#0,d0
 	lea	song_era9,a1
 	bsr	game_setup
 	moveq	#0,d0

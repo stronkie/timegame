@@ -23,6 +23,7 @@ DEMO	equ	0
 ;  the game
 ;==============================================================================
 game_main:
+	move.w	#$1be,sky_reg
 	lea	game_pal,a0
 	bsr	set_pal
 	moveq	#0,d0
@@ -76,7 +77,7 @@ title_screen:
 	bsr	bars_off
 	lea	pic_title,a0
 	bsr	show_bg
-	lea	hub_pal,a0
+	lea	title_pal,a0
 	bsr	set_pal
 	moveq	#8,d0
 	move.w	#232,d1
@@ -196,15 +197,12 @@ story:
 ;------------------------------------------------------------------------------
 ;  the hub: THE TIME ARCADE
 ;------------------------------------------------------------------------------
-HUB_Y		equ	HUB_FLOOR-16
+HUB_Y		equ	HUB_FLOOR-32
 
 hub:
 	bsr	fade_out
 	bsr	bars_off
-	lea	bg_hub,a0
-	bsr	show_bg
-	lea	hub_pal,a0
-	bsr	set_pal
+	bsr	hub_show
 	bsr	hub_portals
 	bsr	hub_stats
 	lea	str_hubhint,a0
@@ -251,9 +249,9 @@ hub:
 	tst.w	hub_x
 	bpl	.x0
 	clr.w	hub_x
-.x0	cmp.w	#304,hub_x
+.x0	cmp.w	#288,hub_x
 	ble	.x1
-	move.w	#304,hub_x
+	move.w	#288,hub_x
 .x1	tst.w	d2
 	beq	.still
 	addq.w	#1,hub_anim
@@ -276,7 +274,7 @@ hub:
 	bhs	.nk
 	move.w	d0,d7
 	mulu	#PORTAL_DX,d0
-	add.w	#PORTAL_X0+8,d0
+	add.w	#PORTAL_X0,d0
 	move.w	d0,hub_x
 	bra	.go
 .nk	btst	#J_UP,joy_new
@@ -293,11 +291,11 @@ hub:
 	bsr	sfx
 	move.w	d7,d0
 	mulu	#PORTAL_DX,d0
-	add.w	#PORTAL_X0+8,d0
+	add.w	#PORTAL_X0,d0
 	move.w	d0,d6
-	moveq	#24,d5
+	moveq	#44,d5
 .j	bsr	frame_begin
-	lea	bobs+B_ST_JUMP_R,a0
+	lea	bobs+B_BIG_JUMP_R,a0
 	move.w	d6,d0
 	move.w	hub_x,d1
 	sub.w	d0,d1
@@ -318,28 +316,50 @@ hub:
 	bsr	sfx
 	bra	.loop
 .esc	bsr	fade_out
+	bsr	sky_off
 	bsr	stop_music
 	sf	timer_on
 	moveq	#-1,d0
+	rts
+
+hub_show:				; the hall, its palette and the copper wall glow
+	lea	bg_hub,a0
+	bsr	show_bg
+	lea	hub_pal,a0
+	bsr	set_pal
+	move.w	#$1bc,sky_reg		; colour 30
+	lea	hub_sky,a0
+	bsr	sky_set
+	move.w	#$1be,sky_reg
 	rts
 
 hub_frame:				; -> a0 = Stronkie frame
 	move.w	hub_anim,d0
 	lsr.w	#3,d0
 	and.w	#3,d0
-	lea	walk_frames,a0
+	lea	hub_walk,a0
 	tst.w	hub_dir
 	beq	.r
-	lea	walk_frames_l,a0
+	lea	hub_walk_l,a0
 .r	add.w	d0,d0
 	add.w	d0,d0
 	move.l	(a0,d0.w),a0
-	rts
+	tst.w	hub_anim		; standing: blink now and then
+	bne	.x
+	move.l	title_t,d0
+	and.w	#127,d0
+	cmp.w	#6,d0
+	bhs	.x
+	lea	bobs+B_BIG_BLINK_R,a0
+	tst.w	hub_dir
+	beq	.x
+	lea	bobs+B_BIG_BLINK_L,a0
+.x	rts
 
 ; hub_portal_at -> d0 = portal under Stronkie, or -1
 hub_portal_at:
 	move.w	hub_x,d0
-	addq.w	#8,d0
+	add.w	#16,d0
 	sub.w	#PORTAL_X0,d0
 	bmi	.no
 	ext.l	d0
@@ -374,12 +394,12 @@ can_enter:
 	moveq	#0,d1
 	rts
 
-hub_portals:
+hub_portals:				; the screens of the 9 cabinets
 	moveq	#0,d7
 .p	move.w	d7,d0
 	mulu	#PORTAL_DX,d0
-	add.w	#PORTAL_X0+4,d0
-	move.w	d0,d6			; interior left
+	add.w	#PORTAL_X0+CAB_SX,d0
+	move.w	d0,d6			; screen left
 	move.w	d7,d0
 	ifne	DEMO
 	cmp.w	#3,d0
@@ -391,14 +411,15 @@ hub_portals:
 	tst.b	dev_on
 	bne	.open
 .lock	move.w	d6,d0
-	move.w	#PORTAL_Y+12,d1
-	moveq	#24,d2
-	moveq	#HUB_FLOOR-PORTAL_Y-12,d3
-	moveq	#16,d4
+	move.w	#CAB_SY,d1
+	moveq	#CAB_SW,d2
+	moveq	#CAB_SH,d3
+	moveq	#2,d4
 	bsr	fill_rect
 	move.w	d6,d0
-	addq.w	#8,d0
-	move.w	#PORTAL_Y+26,d1
+	addq.w	#7,d0
+	and.w	#$fff8,d0
+	move.w	#CAB_SY+7,d1
 	moveq	#17,d2
 	lea	str_lock,a0
 	bsr	print
@@ -406,29 +427,29 @@ hub_portals:
 .open	moveq	#0,d5			; bands of the cycling colours
 .b	move.w	d6,d0
 	move.w	d5,d1
-	lsl.w	#2,d1
-	add.w	#PORTAL_Y+12,d1
-	moveq	#24,d2
-	moveq	#4,d3
+	add.w	d1,d1
+	add.w	#CAB_SY,d1
+	moveq	#CAB_SW,d2
+	moveq	#2,d3
 	move.w	d5,d4
 	and.w	#3,d4
 	lea	cyc_idx,a0
 	move.b	(a0,d4.w),d4
 	bsr	fill_rect
 	addq.w	#1,d5
-	cmp.w	#10,d5
+	cmp.w	#CAB_SH/2,d5
 	blo	.b
 	bra	.next
 .done	move.w	d6,d0
-	move.w	#PORTAL_Y+12,d1
-	moveq	#24,d2
-	moveq	#HUB_FLOOR-PORTAL_Y-12,d3
+	move.w	#CAB_SY,d1
+	moveq	#CAB_SW,d2
+	moveq	#CAB_SH,d3
 	moveq	#3,d4
 	bsr	fill_rect
 	lea	bobs+B_CRYSTAL,a0
 	move.w	d6,d0
-	addq.w	#5,d0
-	move.w	#PORTAL_Y+20,d1
+	addq.w	#3,d0
+	move.w	#CAB_SY+3,d1
 	bsr	bob_static
 .next	addq.w	#1,d7
 	cmp.w	#9,d7
@@ -442,7 +463,7 @@ hub_stats:				; "CRYSTALS 0/9  SCORE 000000  TIME 00:00"
 	move.w	#320,d2
 	moveq	#8,d3
 	moveq	#2,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	lea	linebuf,a1
 	lea	str_crystals,a0
 	bsr	strcpy
@@ -612,6 +633,7 @@ era_picture:
 	tst.l	era_loaded
 	beq	.none
 	lea	era_buf,a0
+	add.l	(a0),a0			; the picture
 	bsr	set_pal
 	lea	64(a0),a0
 	lea	bgbuf,a1
@@ -771,10 +793,7 @@ try_again:
 ending:
 	; back in the Time Arcade: all crystals home, the rift closes
 	bsr	fade_out
-	lea	bg_hub,a0
-	bsr	show_bg
-	lea	hub_pal,a0
-	bsr	set_pal
+	bsr	hub_show
 	bsr	hub_portals
 	lea	str_rift,a0
 	move.w	#236,d1
@@ -790,11 +809,11 @@ ending:
 	and.w	#1,d0
 	bne	.nc
 	bsr	cycle_cols
-.nc	lea	bobs+B_ST_STAND_R,a0
+.nc	lea	bobs+B_BIG_STAND_R,a0
 	cmp.w	#60,d6
 	blo	.s
-	lea	bobs+B_ST_JUMP_R,a0
-.s	move.w	#152,d0
+	lea	bobs+B_BIG_JUMP_R,a0
+.s	move.w	#144,d0
 	move.w	#HUB_Y,d1
 	cmp.w	#60,d6
 	blo	.s2
@@ -824,7 +843,8 @@ ending:
 	; the ending picture
 	lea	pic_ending,a0
 	bsr	show_bg
-	lea	hub_pal,a0
+	bsr	sky_off
+	lea	title_pal,a0
 	bsr	set_pal
 	lea	str_saved,a0
 	moveq	#4,d1
@@ -933,9 +953,7 @@ demo_end:
 ; game_setup: a0 = background, a1 = song: show it, HUD, fade in
 game_setup:
 	move.l	a1,-(sp)
-	bsr	show_bg
-	lea	game_pal,a0
-	bsr	set_pal
+	bsr	era_bg
 	bsr	hud_score
 	tst.b	dev_on
 	beq	.nd
@@ -950,6 +968,91 @@ game_setup:
 	clr.b	joy_new
 	rts
 
+; era_bg: d0 = image of the era file -> background, both screens, the clean
+; background (cleanbuf), the era palette and the copper sky
+era_bg:
+	movem.l	d0-d7/a0-a6,-(sp)
+	move.w	d0,d6
+	tst.l	era_loaded
+	beq	.none
+	lea	era_buf,a3
+	add.l	4(a3),a3		; the bg block
+	move.w	(a3),d7			; flags
+	lea	4(a3),a0
+	bsr	set_pal
+	lea	68(a3),a4		; after the palette
+	btst	#0,d7
+	beq	.nsky
+	move.l	a4,a0
+	bsr	sky_set
+	lea	512(a4),a4
+	bra	.offs
+.nsky	bsr	sky_off
+.offs	moveq	#0,d5			; the patch row (jungle)
+	btst	#2,d7
+	beq	.np
+	move.w	(a4)+,d5
+.np	; a4 = the offsets: images, then the clean one
+	tst.w	d5
+	beq	.full
+	tst.w	d6
+	beq	.full
+	move.l	(a4),a0			; patch mode: screen 1, then rows d5.. of this one
+	add.l	a3,a0
+	bsr	wait_blit
+	lea	bgbuf,a1
+	lea	SCRSIZE(a1),a2
+	bsr	unpack
+	move.w	d6,d0
+	lsl.w	#2,d0
+	move.l	(a4,d0.w),a0
+	add.l	a3,a0
+	lea	bgbuf,a1
+	mulu	#ROWB,d5
+	add.l	d5,a1
+	lea	bgbuf,a2
+	add.l	#SCRSIZE,a2
+	bsr	unpack
+	bra	.unp
+.full	move.w	d6,d0
+	lsl.w	#2,d0
+	move.l	(a4,d0.w),a0
+	add.l	a3,a0
+	bsr	wait_blit
+	lea	bgbuf,a1
+	lea	SCRSIZE(a1),a2
+	bsr	unpack
+.unp
+	btst	#1,d7
+	beq	.copy
+	move.w	2(a3),d0		; images
+	lsl.w	#2,d0
+	move.l	(a4,d0.w),a0
+	add.l	a3,a0
+	lea	cleanbuf,a1
+	lea	SCRSIZE(a1),a2
+	bsr	unpack
+	bra	.show
+.copy	lea	bgbuf,a0		; no clean image: a copy of the background
+	lea	cleanbuf,a1
+	move.w	#SCRSIZE/4-1,d0
+.c	move.l	(a0)+,(a1)+
+	dbf	d0,.c
+.show	bsr	screen_flush
+	movem.l	(sp)+,d0-d7/a0-a6
+	rts
+.none	bsr	sky_off
+	moveq	#2,d0
+	bsr	clear_all
+	lea	cleanbuf,a1
+	move.w	#SCRSIZE/4-1,d0
+.z	clr.l	(a1)+
+	dbf	d0,.z
+	lea	game_pal,a0
+	bsr	set_pal
+	movem.l	(sp)+,d0-d7/a0-a6
+	rts
+
 add_score:				; d0.l
 	add.l	d0,score
 hud_score:
@@ -959,7 +1062,7 @@ hud_score:
 	moveq	#48,d2
 	moveq	#8,d3
 	moveq	#3,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	move.l	score,d0
 	moveq	#6,d1
 	bsr	num_str_l
@@ -978,7 +1081,7 @@ hud_lives:				; d0 = lives (hearts at the right)
 	moveq	#56,d2
 	moveq	#8,d3
 	moveq	#3,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	move.w	(sp)+,d3
 	beq	.x
 	cmp.w	#7,d3
@@ -1081,6 +1184,8 @@ game_table:	dc.l	g1_ball,g2_bricks,g3_invaders,g4_rocks,g5_maze
 
 walk_frames:	dc.l	bobs+B_ST_STAND_R,bobs+B_ST_WALK1_R,bobs+B_ST_STAND_R,bobs+B_ST_WALK2_R
 walk_frames_l:	dc.l	bobs+B_ST_STAND_L,bobs+B_ST_WALK1_L,bobs+B_ST_STAND_L,bobs+B_ST_WALK2_L
+hub_walk:	dc.l	bobs+B_BIG_STAND_R,bobs+B_BIG_WALK1_R,bobs+B_BIG_WALK2_R,bobs+B_BIG_WALK3_R
+hub_walk_l:	dc.l	bobs+B_BIG_STAND_L,bobs+B_BIG_WALK1_L,bobs+B_BIG_WALK2_L,bobs+B_BIG_WALK3_L
 
 cyc_idx:	dc.b	CYC0,CYC1,CYC2,CYC3
 era_years:	dc.b	'1972',0,0,'1976',0,0,'1978',0,0,'1979',0,0,'1980',0,0
@@ -1265,6 +1370,12 @@ whd_quitkey	ds.b	1
 quit_flag	ds.b	1
 irq_installed	ds.b	1
 pal_dirty	ds.b	1
+sky_on		ds.b	1
+fade_tab	ds.b	16
+	even
+sky_src		ds.l	1
+sky_reg		ds.w	1
+era_bgp	ds.l	1
 timer_on	ds.b	1
 resume_timer	ds.b	1
 music_on	ds.b	1
@@ -1285,6 +1396,7 @@ screen0		ds.b	SCRSIZE
 screen1		ds.b	SCRSIZE
 bgbuf		ds.b	SCRSIZE
 era_buf		ds.b	ERA_MAXSIZE+16
+cleanbuf	ds.b	SCRSIZE
 
 	section	copper,data_c
 copperlist:

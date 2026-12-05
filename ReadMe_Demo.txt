@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.2 - FREE DEMO
+Stronkie's Time Arcade  V0.3 - FREE DEMO
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -49,6 +49,11 @@ THE NINE ERAS (in this order)
   Win a game = 1 Time Crystal.  All 9 = the final ending.
 
 CHANGES
+  V0.3  (05-12-2026)  New graphics: every era has its own colours and a
+        detailed background in the style of the era pictures, a colour
+        sky, CRT screen corners, a new Time Arcade (an arcade hall with
+        neon, cabinets and a carpet), a big Stronkie in the hall and a
+        new Stronkie in the games.
   V0.2  (04-12-2026)  New name: Stronkie's Time Arcade (was STRONKIE:
         TIME ARCADE) on the title, loading screen, story and ending.
   V0.1  (03-12-2026)  First version: title, the Time Arcade hub, the

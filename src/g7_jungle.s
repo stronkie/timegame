@@ -27,8 +27,6 @@ g7_jungle:
 	bsr	g7_load
 	lea	song_era7,a0
 	bsr	play_song
-	lea	game_pal,a0
-	bsr	set_pal
 	bsr	fade_in
 	bsr	g7_spawn
 .loop	bsr	frame_begin
@@ -73,10 +71,7 @@ g7_jungle:
 ; g7_load: the background of area g7_scr, the HUD
 g7_load:
 	move.w	g7_scr,d0
-	lsl.w	#2,d0
-	lea	jg_bgs,a0
-	move.l	(a0,d0.w),a0
-	bsr	show_bg
+	bsr	era_bg
 	bsr	hud_score
 	move.w	g7_lives,d0
 	bsr	hud_lives
@@ -105,7 +100,7 @@ g7_hud_gems:
 	moveq	#80,d2
 	moveq	#8,d3
 	moveq	#19,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	lea	linebuf,a1
 	lea	str_gems,a0
 	bsr	strcpy

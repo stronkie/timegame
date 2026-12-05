@@ -13,7 +13,7 @@ B1_WIN		equ	5
 
 	section	code,code
 g1_ball:
-	lea	bg_ball,a0
+	moveq	#0,d0
 	lea	song_era1,a1
 	bsr	game_setup
 	moveq	#0,d0
@@ -275,9 +275,9 @@ b1_scores:				; big digits: Stronkie left, robot right
 	moveq	#16,d2
 	moveq	#16,d3
 	moveq	#0,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	move.w	#192,d0
-	bsr	fill_rect
+	bsr	restore_rect
 	lea	linebuf,a0
 	move.w	b1_ps,d0
 	add.b	#'0',d0

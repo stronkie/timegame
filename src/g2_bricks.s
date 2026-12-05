@@ -12,7 +12,7 @@ B2_NBRICKS	equ	BRICK_COLS*BRICK_ROWS
 
 	section	code,code
 g2_bricks:
-	lea	bg_bricks,a0
+	moveq	#0,d0
 	lea	song_era2,a1
 	bsr	game_setup
 	lea	b2_bricks,a0
@@ -230,7 +230,7 @@ b2_bricks_hit:
 	moveq	#BRICK_W-1,d2
 	moveq	#BRICK_H-1,d3
 	moveq	#2,d4
-	bsr	fill_rect
+	bsr	restore_rect
 	moveq	#SFX_BREAK,d0
 	bsr	sfx
 	movem.l	(sp)+,d0-d1/d4

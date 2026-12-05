@@ -161,7 +161,7 @@ def main():
     with zipfile.ZipFile(lha[:-4] + '.zip', 'w', zipfile.ZIP_DEFLATED) as z:   # for people without LhA
         for path, b in entries:
             if b is not None: z.writestr(path, b)
-    assert top[1] <= 0x20000 and top[0] <= 0x80000 - 0x2000, 'the game does not fit the WHDLoad memory'
+    assert top[1] <= 0x20000 and top[0] <= 0x100000 - 0x2000, 'the game does not fit the WHDLoad memory'
     print('TimeArcade.dat: chip %d (load %d), fast %d (load %d), %d relocations; slave %d bytes; %s' %
           (top[0], loaded[0], top[1], loaded[1], nrel, len(slave), os.path.basename(lha)))
 

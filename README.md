@@ -56,6 +56,14 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.3 (05-12-2026)
+- New graphics: every era has its own palette (colours 0-21 shared, 22-31 per era) and a detailed
+  background in the style of the era pictures; a copper sky (colour 31 per line); CRT corners;
+  the backgrounds are in the era files on the disk (Era1-9.pic), with a clean copy for erasing.
+- New Time Arcade: an arcade hall with neon, 9 cabinets (the screens show open / locked / done) and a carpet.
+- Big 32x32 Stronkie in the hall, a new 16x16 Stronkie in the games.
+- WHDLoad: 1 MB chip base memory.
+
 ### V0.2 (04-12-2026)
 - New name: **Stronkie's Time Arcade** (was STRONKIE: TIME ARCADE) - title screen,
   loading screen, story, ending, installer, WHDLoad, readmes and print kit. Real lower case letters in the font.

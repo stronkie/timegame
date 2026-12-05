@@ -42,7 +42,7 @@ _base:	moveq	#-1,d0			; ws_Security
 	dc.b	'WHDLOADS'
 	dc.w	10			; ws_Version
 	dc.w	WHDLF_NoError|WHDLF_ClearMem ; ws_Flags
-	dc.l	$80000			; ws_BaseMemSize: 512K chip
+	dc.l	$100000			; ws_BaseMemSize: 1 MB chip
 	dc.l	0			; ws_ExecInstall
 	dc.w	_start-_base		; ws_GameLoader
 	dc.w	0			; ws_CurrentDir
