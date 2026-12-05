@@ -56,6 +56,10 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.5.1 (05-12-2026)
+- 1972 Stronk-Ball has no boss any more (the Mega Robot was too hard): 3 levels.
+- Easier bosses: Brick Boss 8 hits, mothership 10, saucer 6 (shoots less), King Blob twice, the Beast 2 climbs, fewer temple fireballs.
+
 ### V0.5 (05-12-2026)
 - 3 levels and a boss in every era: the Mega Robot, the Brick Boss, the mothership, a saucer, King Blob, the Beast, the temple guardians, King Crab and the Block Boss.
 - New main menu and loading picture (Stronkie at the time portal) and a new Time Arcade hall, both from Mark's pictures.

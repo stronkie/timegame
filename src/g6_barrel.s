@@ -38,7 +38,7 @@ g6_barrel:
 	clr.w	g6_bhp
 	cmp.w	#3,cur_level
 	bne	.nb
-	move.w	#3,g6_bhp
+	move.w	#2,g6_bhp		; (2 climbs)
 	bsr	g6_show_bhp
 .nb	bsr	g6_reset
 	; the hammer lies on its girder

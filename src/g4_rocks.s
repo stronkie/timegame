@@ -49,7 +49,7 @@ g4_rocks:
 	clr.w	b4_esh
 	cmp.w	#3,cur_level
 	bne	.nboss
-	move.w	#10,b4_bhp
+	move.w	#6,b4_bhp
 	clr.w	b4_bt
 	move.w	#90,b4_bfire
 .nboss
@@ -572,7 +572,7 @@ b4_extras:
 	move.w	d0,b4_by
 	subq.w	#1,b4_bfire
 	bgt	.hit
-	move.w	#70,b4_bfire
+	move.w	#110,b4_bfire
 	tst.w	b4_esh
 	bne	.hit
 	move.w	#90,b4_esh		; a shot towards the ship (90 frames)

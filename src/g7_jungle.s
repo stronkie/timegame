@@ -329,7 +329,7 @@ g7_boss:
 	bne	.mv
 	subq.w	#1,g7_firet
 	bgt	.x
-	move.w	#70,g7_firet
+	move.w	#110,g7_firet
 	move.w	#1,g7_fire
 	move.w	#246,g7_firex
 	moveq	#SFX_SHOOT,d0

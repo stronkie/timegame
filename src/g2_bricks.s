@@ -163,7 +163,7 @@ b2_layout:
 	blo	.r
 	cmp.w	#3,cur_level
 	bne	.x
-	move.w	#12,b2_bhp
+	move.w	#8,b2_bhp		; (V0.5.1: 8 hits, was 12)
 	move.w	#144,b2_bossx
 	move.w	#1,b2_bossd
 	move.w	#90,b2_firet
@@ -185,7 +185,7 @@ b2_extras:
 	neg.w	b2_bossd
 .b2	subq.w	#1,b2_firet
 	bgt	.bh
-	move.w	#80,b2_firet
+	move.w	#120,b2_firet
 	tst.w	b2_fire
 	bne	.bh
 	move.w	#1,b2_fire

@@ -37,7 +37,7 @@ g3_invaders:
 	move.w	#400,b3_gemt
 	cmp.w	#3,cur_level
 	bne	.nboss
-	move.w	#15,b3_bhp		; the boss: the mothership
+	move.w	#10,b3_bhp		; the boss: the mothership (10 hits)
 	move.w	#40,b3_bossx
 	move.w	#1,b3_bossd
 	move.w	#60,b3_bfire

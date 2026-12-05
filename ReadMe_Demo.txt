@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.5 - FREE DEMO
+Stronkie's Time Arcade  V0.5.1 - FREE DEMO
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -51,20 +51,20 @@ THE NINE ERAS (in this order)
   Win a game = 1 Time Crystal.  All 9 = the final ending.
 
 LEVELS AND BOSSES (new in V0.5)
-  Every era has 3 levels and a boss. You beat the era (and get its
+  Every era has 3 levels and a boss (1972: 3 levels only). You beat the era (and get its
   crystal) when the boss is down; the HUD shows L1 L2 L3 or B!.
-  1972 Faster robot every level; boss: the Mega Robot with a huge bat.
-       From level 2 a GEM in the middle doubles your next point.
+  1972 3 levels, no boss: the robot gets faster every level. From
+       level 2 a GEM in the middle doubles your next point.
   1976 New brick patterns; capsules: heart = a life, POWER = slow
-       ball; boss: the Brick Boss throws fireballs (12 hits).
+       ball; boss: the Brick Boss throws fireballs (8 hits).
   1978 More rows and faster bombs, a bonus GEM flyer for a life;
-       boss: the mothership drops bombs (15 hits).
+       boss: the mothership drops bombs (10 hits).
   1979 3, 4 and 5 rocks; Down = hyperspace; boss: a saucer that
-       shoots at you (10 hits).
+       shoots at you (6 hits).
   1980 Faster blobs, shorter power time, a freeze GEM after 60
-       pellets; boss: King Blob, eat him 3 times.
+       pellets; boss: King Blob, eat him twice.
   1981 Barrels come faster and roll quicker; boss: climb to the top
-       3 times to beat the Beast.
+       twice to beat the Beast.
   1982 Areas 1-3, 4-6 and 7-9 (3 gems each); boss: the temple with 3
        guardian gems and fireballs.
   1983 Rounds 1-3; coins for every kick; boss: King Crab and his 3
@@ -85,6 +85,10 @@ MEDALS, MARATHON AND THE SECRET ERA
   (TimeArcade.sav) - keep the disk write-enabled.
 
 CHANGES
+  V0.5.1 (05-12-2026)  1972 Stronk-Ball has no boss any more (the
+        Mega Robot was too hard). Easier bosses: Brick Boss 8 hits,
+        mothership 10, saucer 6 (shoots less), King Blob twice, the
+        Beast 2 climbs, fewer temple fireballs.
   V0.5  (05-12-2026)  3 levels and a boss in every era (see LEVELS
         AND BOSSES). New main menu and loading picture (Stronkie at the
         time portal) and a new Time Arcade hall picture, both by Mark.

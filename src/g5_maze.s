@@ -42,7 +42,7 @@ g5_maze:
 	clr.w	g5_king
 	cmp.w	#3,cur_level
 	bne	.nk
-	move.w	#3,g5_king
+	move.w	#2,g5_king		; (eat him twice)
 .nk	clr.w	g5_freeze
 	clr.w	g5_gem
 	clr.w	g5_gemdone

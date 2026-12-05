@@ -1082,7 +1082,11 @@ run_era:
 	cmp.w	#9,cur_era		; the secret era: one long stage
 	beq	.won
 	addq.w	#1,cur_level
-	cmp.w	#4,cur_level
+	tst.w	cur_era			; 1972: 3 levels, no boss (V0.5.1)
+	bne	.nob
+	cmp.w	#3,cur_level
+	bhs	.won
+.nob	cmp.w	#4,cur_level
 	blo	.retry			; the next level (or the boss)
 	bra	.won
 .lose	tst.w	marathon
@@ -2026,8 +2030,8 @@ ht8	dc.b	'1984: CLEAR 10 LINES TO WIN',0
 ht9	dc.b	'BE FAST FOR GOLD MEDALS!',0
 	even
 ; medals: gold / silver under these times (frames)
-med_gold	dc.l	210*50,330*50,300*50,300*50,330*50,180*50,420*50,330*50,330*50,120*50
-med_silver	dc.l	330*50,500*50,460*50,460*50,500*50,300*50,640*50,500*50,500*50,200*50
+med_gold	dc.l	160*50,330*50,300*50,300*50,330*50,180*50,420*50,330*50,330*50,120*50
+med_silver	dc.l	250*50,500*50,460*50,460*50,500*50,300*50,640*50,500*50,500*50,200*50
 medal_bobs	dc.l	0,bobs+B_MEDAL_B,bobs+B_MEDAL_S,bobs+B_MEDAL_G
 medal_strs	dc.l	0,str_bronze,str_silver,str_gold
 default_hi	dc.l	20000
