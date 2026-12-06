@@ -1,4 +1,4 @@
-Stronkie's Time Arcade  V0.6 - FREE DEMO
+Stronkie's Time Arcade  V0.6.1 - FREE DEMO
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 A Time Rift has scattered 9 Time Crystals across video game history.
@@ -86,6 +86,9 @@ MEDALS, MARATHON AND THE SECRET ERA
   (TimeArcade.sav) - keep the disk write-enabled.
 
 CHANGES
+  V0.6.1 (06-12-2026)  WHDLoad: the keys (Esc, P, M, cursor keys) now
+        work on an A1200 and other 68020+ Amigas (NoKbd flag in the
+        slave; thanks for the report!). The disk version is unchanged.
   V0.6  (05-12-2026)  Brick Breaker: power-up capsules fall out of the
         bricks in every level: L laser (fire shoots), E wide board, C
         catch (the ball sticks, fire lets go), M 3 balls, S slower ball,

@@ -13,6 +13,7 @@
 
 ; WHDLoad
 WHDLF_NoError	equ	2
+WHDLF_NoKbd	equ	$40		; the game reads the keyboard itself (A1200 fix)
 WHDLF_ClearMem	equ	4096
 resload_Abort	equ	4
 resload_LoadFile equ	8
@@ -41,7 +42,7 @@ _base:	moveq	#-1,d0			; ws_Security
 	rts
 	dc.b	'WHDLOADS'
 	dc.w	10			; ws_Version
-	dc.w	WHDLF_NoError|WHDLF_ClearMem ; ws_Flags
+	dc.w	WHDLF_NoError|WHDLF_NoKbd|WHDLF_ClearMem ; ws_Flags
 	dc.l	$100000			; ws_BaseMemSize: 1 MB chip
 	dc.l	0			; ws_ExecInstall
 	dc.w	_start-_base		; ws_GameLoader

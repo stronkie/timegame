@@ -56,6 +56,9 @@ python3 tools/make_print.py                # print kit
 The era pictures are files on the disk (`Era1.pic` .. `Era9.pic`), loaded when you jump.
 
 ## Changelog
+### V0.6.1 (06-12-2026)
+- WHDLoad: the keys (Esc, P, M, cursor keys) now work on an A1200 and other 68020+ Amigas (NoKbd flag in the slave). Thanks to the A1200 player who reported it!
+
 ### V0.6 (05-12-2026)
 - Brick Breaker: power-up capsules fall out of the bricks in every level: L laser (fire shoots), E wide board, C catch (the ball sticks, fire lets go), M 3 balls, S slower ball, heart = a ball more.
 - Space Rocks: fixed the small rocks that flew far too fast (a bug gave them a random speed).
